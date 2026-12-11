@@ -367,11 +367,17 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            background: rgba(10, 14, 10, 0.75);
+            background: rgba(10, 14, 10, 0.78);
             padding: 10px;
             border-radius: 10px;
             border: 1px solid #2d3a2d;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Tabella nemica rossa */
+        .board-panel.enemy-panel {
+            background: rgba(34, 10, 10, 0.84);
+            border-color: #7a2828;
         }
 
         .board-label {
@@ -385,9 +391,17 @@
             align-items: center;
         }
 
+        .enemy-panel .board-label {
+            color: #f2b6b6;
+        }
+
         .board-grid {
             display: grid;
             border: 2px solid #456045;
+        }
+
+        .enemy-panel .board-grid {
+            border-color: #9e2d2d;
         }
 
         .cell {
@@ -407,7 +421,7 @@
             z-index: 2;
         }
 
-        /* Colori più scuri e meno vivaci per terreno e sabbia */
+        /* Colori più scuri e meno vivaci per terreno e sabbia (Griglia Giocatore) */
         .t-sea {
             background-color: #102a40;
         }
@@ -429,19 +443,41 @@
             background-size: 6px 6px;
         }
 
+        /* Varianti rosse per la tabella nemica */
+        .enemy-cell.t-sea {
+            background-color: #3d1216;
+        }
+
+        .enemy-cell.t-land {
+            background-color: #381414;
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(255, 150, 150, 0.09) 0px,
+                rgba(255, 150, 150, 0.09) 4px,
+                transparent 4px,
+                transparent 8px
+            );
+        }
+
+        .enemy-cell.t-sand {
+            background-color: #592323;
+            background-image: radial-gradient(rgba(25, 8, 8, 0.45) 1.4px, transparent 1.4px);
+            background-size: 6px 6px;
+        }
+
         .cell.my-unit {
             background-color: rgba(88, 150, 88, 0.78) !important;
             border-color: #cbe8cb;
         }
 
         .cell.hit {
-            background-color: #9e2a2b !important;
+            background-color: #c92a2a !important;
             color: #fff;
         }
 
         .cell.miss {
-            background-color: rgba(200, 210, 220, 0.22) !important;
-            color: #d8e0e8;
+            background-color: rgba(255, 210, 210, 0.18) !important;
+            color: #f4d6d6;
         }
 
         .bottom-dock {
@@ -483,7 +519,7 @@
     <div id="menu-screen" class="center-screen">
         <div class="menu-box">
             <h1>Match Semplice</h1>
-            <p style="color:#96a896; font-size:0.88rem; margin-bottom:12px;">Singleplayer contro il Bot — Griglia tua a sinistra, griglia Bot a destra</p>
+            <p style="color:#96a896; font-size:0.88rem; margin-bottom:12px;">Singleplayer contro il Bot — Griglia tua a sinistra, griglia Bot rossa a destra</p>
 
             <button class="btn" id="btn-new-match">+ Nuova Partita</button>
 
@@ -539,7 +575,6 @@
             </div>
 
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="small-btn" id="btn-center-view">🎯 Centra Griglie</button>
                 <button type="button" class="small-btn" id="btn-save-match">💾 Salva</button>
                 <button type="button" class="small-btn" id="btn-exit-match" style="background:#572323; border-color:#823535;">Esci</button>
             </div>
@@ -561,11 +596,11 @@
                     <div id="left-board-grid" class="board-grid"></div>
                 </div>
 
-                <!-- GRIGLIA DESTRA: BOT -->
-                <div class="board-panel">
+                <!-- GRIGLIA DESTRA: BOT (ROSSA) -->
+                <div class="board-panel enemy-panel">
                     <div class="board-label">
                         <span>🎯 Griglia Bot (Destra)</span>
-                        <span id="enemy-hits-counter" style="color:#9ad69a;">Tuoi colpi: 0</span>
+                        <span id="enemy-hits-counter" style="color:#ff9e9e;">Tuoi colpi: 0</span>
                     </div>
                     <div id="right-board-grid" class="board-grid"></div>
                 </div>
@@ -652,7 +687,6 @@
         let isBattleStarted = false;
         let isGameOver = false;
 
-        // Trascinamento guidato sullo stage con le due griglie
         let panX = 16;
         let panY = 16;
         let dragging = false;
@@ -928,7 +962,7 @@
             } else if (!isBattleStarted) {
                 phaseEl.textContent = `Schieramento: ${activeMatch.myUnits.length}/${totalReq} unità piazzate sulla griglia a sinistra`;
             } else {
-                phaseEl.textContent = "Battaglia in corso: clicca sulla griglia del Bot a destra per colpire; il Bot cerca le tue unità a sinistra.";
+                phaseEl.textContent = "Battaglia in corso: clicca sulla griglia rossa del Bot a destra per colpire; il Bot cerca le tue unità a sinistra.";
             }
 
             renderChips();
@@ -1017,7 +1051,7 @@
                 const isHit = wasShot && Boolean(hitUnit);
                 const isMiss = wasShot && !hitUnit;
 
-                cell.className = `cell t-${activeMatch.terrain}`;
+                cell.className = `cell enemy-cell t-${activeMatch.terrain}`;
                 if (isHit) {
                     cell.classList.add('hit');
                     cell.textContent = '💥';
@@ -1181,12 +1215,6 @@
         });
 
         window.addEventListener('pointerup', () => { dragging = false; });
-
-        document.getElementById('btn-center-view').addEventListener('click', () => {
-            panX = 16;
-            panY = 16;
-            clampAndApplyPan();
-        });
 
         document.getElementById('btn-rot').addEventListener('click', (e) => {
             isHoriz = !isHoriz;
