@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Match Semplice Singleplayer - BattleTable</title>
+    <link rel="icon" type="image/png" href="battletablelogo.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0b0e0b;
+            background-image: radial-gradient(circle at center, #161d16 0%, #070907 100%);
+            color: #f0f2f0;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- SCHERMATE MENU E SETUP --- */
+        .center-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 18px;
+            overflow-y: auto;
+        }
+
+        .menu-box {
+            background-color: rgba(0, 0, 0, 0.82);
+            border: 2px solid #354435;
+            border-radius: 16px;
+            padding: 28px 22px;
+            width: 100%;
+            max-width: 620px;
+            max-height: 92vh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            color: #96a896;
+            margin: 18px 0 10px;
+            text-transform: uppercase;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            color: #ffffff;
+            background-color: #293b29;
+            border: 1px solid #456045;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #385038;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-back {
+            background-color: #1c211d;
+            border-color: #343c36;
+            font-size: 0.9rem;
+        }
+
+        /* Salvataggi */
+        .saves-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            max-height: 210px;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .save-card {
+            background: rgba(24, 32, 24, 0.78);
+            border: 1px solid #354435;
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .save-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .save-actions button {
+            padding: 7px 11px;
+            border-radius: 6px;
+            border: 1px solid #456045;
+            background: #293b29;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .save-actions button.del-btn {
+            background: #572323;
+            border-color: #823535;
+            margin-left: 4px;
+        }
+
+        /* Setup */
+        .setup-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+            text-align: left;
+            flex-wrap: wrap;
+        }
+
+        .setup-field {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .setup-field label {
+            display: block;
+            font-size: 0.8rem;
+            color: #a4b8a4;
+            margin-bottom: 5px;
+        }
+
+        .setup-field input,
+        .setup-field select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #354435;
+            background: #121712;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+
+        .nations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+            gap: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 6px;
+            border: 1px solid #283328;
+            border-radius: 10px;
+            background: rgba(12, 16, 12, 0.65);
+        }
+
+        .nation-card {
+            background: #171d17;
+            border: 2px solid #293529;
+            border-radius: 8px;
+            padding: 7px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            position: relative;
+        }
+
+        .nation-card.player-picked {
+            border-color: #6bc46b;
+            background: #213221;
+        }
+
+        .nation-card.bot-picked {
+            border-color: #c95b5b;
+            background: #2d1c1c;
+        }
+
+        .pick-tag {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 0.62rem;
+            font-weight: bold;
+            padding: 1px 4px;
+            border-radius: 4px;
+            color: #000;
+        }
+
+        .tag-you { background: #6bc46b; }
+        .tag-bot { background: #e06c6c; }
+
+        /* --- BANDIERE IN CSS PURO --- */
+        .flag {
+            width: 34px;
+            height: 22px;
+            border-radius: 3px;
+            border: 1px solid rgba(255,255,255,0.25);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .flag-italia { background: linear-gradient(90deg, #009246 33.3%, #fff 33.3% 66.6%, #ce2b37 66.6%); }
+        .flag-serbia { background: linear-gradient(180deg, #c6363c 33.3%, #0c4076 33.3% 66.6%, #fff 66.6%); }
+        .flag-slovenia { background: linear-gradient(180deg, #fff 33.3%, #005ce6 33.3% 66.6%, #ed1c24 66.6%); }
+        .flag-croazia { background: linear-gradient(180deg, #ff0000 33.3%, #fff 33.3% 66.6%, #171796 66.6%); }
+        .flag-albania { background: #e41e20; }
+        .flag-albania::after {
+            content: ""; position: absolute; inset: 5px 10px;
+            background: #000; clip-path: polygon(50% 0%, 100% 35%, 80% 100%, 20% 100%, 0% 35%);
+        }
+        .flag-grecia {
+            background: repeating-linear-gradient(180deg, #0d5eaf 0 11.1%, #fff 11.1% 22.2%);
+        }
+        .flag-grecia::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 42%; height: 55.5%;
+            background: linear-gradient(90deg, transparent 40%, #fff 40% 60%, transparent 60%),
+                        linear-gradient(180deg, transparent 40%, #fff 40% 60%, transparent 60%), #0d5eaf;
+        }
+        .flag-romania { background: linear-gradient(90deg, #002b7f 33.3%, #fcd116 33.3% 66.6%, #ce1126 66.6%); }
+        .flag-bulgaria { background: linear-gradient(180deg, #fff 33.3%, #00966e 33.3% 66.6%, #d62612 66.6%); }
+        .flag-polonia { background: linear-gradient(180deg, #fff 50%, #dc143c 50%); }
+        .flag-germania { background: linear-gradient(180deg, #000 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
+        .flag-austria { background: linear-gradient(180deg, #ed2939 33.3%, #fff 33.3% 66.6%, #ed2939 66.6%); }
+        .flag-francia { background: linear-gradient(90deg, #002395 33.3%, #fff 33.3% 66.6%, #ed2939 66.6%); }
+        .flag-spagna { background: linear-gradient(180deg, #aa151b 25%, #f1bf00 25% 75%, #aa151b 75%); }
+        .flag-portogallo { background: linear-gradient(90deg, #006600 40%, #ff0000 40%); }
+        .flag-portogallo::after {
+            content: ""; position: absolute; left: 32%; top: 32%; width: 32%; height: 36%;
+            border-radius: 50%; background: #ffcc00;
+        }
+        .flag-russia { background: linear-gradient(180deg, #fff 33.3%, #0039a6 33.3% 66.6%, #d52b1e 66.6%); }
+        .flag-ucraina { background: linear-gradient(180deg, #0057b7 50%, #ffd700 50%); }
+        .flag-svezia {
+            background: linear-gradient(90deg, transparent 30%, #fecc02 30% 45%, transparent 45%),
+                        linear-gradient(180deg, transparent 40%, #fecc02 40% 60%, transparent 60%), #006aa7;
+        }
+        .flag-finlandia {
+            background: linear-gradient(90deg, transparent 28%, #003580 28% 45%, transparent 45%),
+                        linear-gradient(180deg, transparent 38%, #003580 38% 62%, transparent 62%), #fff;
+        }
+        .flag-norvegia {
+            background: linear-gradient(90deg, transparent 31%, #00205b 31% 41%, transparent 41%),
+                        linear-gradient(180deg, transparent 41%, #00205b 41% 59%, transparent 59%),
+                        linear-gradient(90deg, transparent 27%, #fff 27% 45%, transparent 45%),
+                        linear-gradient(180deg, transparent 35%, #fff 35% 65%, transparent 65%), #ba0c2f;
+        }
+        .flag-olanda { background: linear-gradient(180deg, #ae1c28 33.3%, #fff 33.3% 66.6%, #21468b 66.6%); }
+
+        /* --- SCHERMATA DI GIOCO A TUTTO SCHERMO --- */
+        #game-screen {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #070b0f;
+        }
+
+        .top-bar {
+            background: rgba(0, 0, 0, 0.88);
+            border-bottom: 1px solid #354435;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            z-index: 20;
+        }
+
+        .match-vs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .board-switch {
+            display: flex;
+            gap: 6px;
+        }
+
+        .small-btn {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #456045;
+            background: #233223;
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .small-btn.active {
+            border-color: #ffd700;
+            background: #334833;
+        }
+
+        .status-strip {
+            background: rgba(12, 18, 12, 0.9);
+            border-bottom: 1px solid #253025;
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: #c2d1c2;
+            flex-wrap: wrap;
+            z-index: 15;
+        }
+
+        #fullscreen-viewport {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            cursor: grab;
+            touch-action: none;
+            background: #06090c;
+        }
+
+        #fullscreen-viewport:active { cursor: grabbing; }
+
+        #board-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: grid;
+            will-change: transform;
+            border: 2px solid #456045;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.9);
+        }
+
+        .cell {
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cell:hover {
+            outline: 2px solid rgba(255, 255, 255, 0.75);
+            z-index: 2;
+        }
+
+        /* Colori più scuri e meno vivaci per terreno e sabbia */
+        .t-sea {
+            background-color: #102a40;
+        }
+
+        .t-land {
+            background-color: #1e2e1e;
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(160, 180, 160, 0.08) 0px,
+                rgba(160, 180, 160, 0.08) 4px,
+                transparent 4px,
+                transparent 8px
+            );
+        }
+
+        .t-sand {
+            background-color: #6e603b;
+            background-image: radial-gradient(rgba(35, 30, 15, 0.42) 1.4px, transparent 1.4px);
+            background-size: 6px 6px;
+        }
+
+        .cell.my-unit {
+            background-color: rgba(88, 150, 88, 0.78) !important;
+            border-color: #cbe8cb;
+        }
+
+        .cell.hit {
+            background-color: #9e2a2b !important;
+            color: #fff;
+        }
+
+        .cell.miss {
+            background-color: rgba(200, 210, 220, 0.22) !important;
+            color: #d8e0e8;
+        }
+
+        .bottom-dock {
+            background: rgba(0, 0, 0, 0.9);
+            border-top: 1px solid #354435;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            z-index: 20;
+        }
+
+        .unit-chip {
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid #3c4d3c;
+            background: #171e17;
+            color: #fff;
+            font-size: 0.76rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .unit-chip.active {
+            border-color: #ffd700;
+            background: #263626;
+        }
+
+        .unit-chip:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. MENU -->
+    <div id="menu-screen" class="center-screen">
+        <div class="menu-box">
+            <h1>Match Semplice</h1>
+            <p style="color:#96a896; font-size:0.88rem; margin-bottom:12px;">Singleplayer contro il Bot — Schiera e mira direttamente sulla griglia</p>
+
+            <button class="btn" id="btn-new-match">+ Nuova Partita</button>
+
+            <h2>Partite Salvate</h2>
+            <div id="saves-list" class="saves-list">
+                <p style="color:#778877; text-align:center; padding:12px;">Caricamento partite...</p>
+            </div>
+
+            <a href="matchsemplicemenu.html" class="btn btn-back">← Torna Indietro</a>
+        </div>
+    </div>
+
+    <!-- 2. SETUP -->
+    <div id="setup-screen" class="center-screen hidden">
+        <div class="menu-box">
+            <h1>Imposta Match</h1>
+
+            <div class="setup-row">
+                <div class="setup-field">
+                    <label for="grid-size">Dimensione Griglia (8 - 50)</label>
+                    <input type="number" id="grid-size" min="8" max="50" value="13">
+                </div>
+                <div class="setup-field">
+                    <label for="terrain-select">Ambiente Griglia</label>
+                    <select id="terrain-select">
+                        <option value="sea">Mare (Navi)</option>
+                        <option value="land">Terra a strisce (Unità terrestri)</option>
+                        <option value="sand">Sabbia a pois (Unità terrestri)</option>
+                    </select>
+                </div>
+            </div>
+
+            <p id="pick-info" style="font-size:0.82rem; color:#ffd700; margin-bottom:8px;">
+                Clicca una nazione per sceglierla come TUA, poi cliccane un'altra per il BOT.
+            </p>
+
+            <div id="nations-picker" class="nations-grid"></div>
+
+            <button class="btn" id="btn-start-match" disabled>Avvia Match</button>
+            <button class="btn btn-back" id="btn-back-menu">Annulla</button>
+        </div>
+    </div>
+
+    <!-- 3. GIOCO A TUTTO SCHERMO -->
+    <div id="game-screen" class="hidden">
+        <div class="top-bar">
+            <div class="match-vs">
+                <div id="hud-my-flag" class="flag"></div>
+                <span id="hud-my-name">Tu</span>
+                <span style="color:#889988;">vs</span>
+                <div id="hud-bot-flag" class="flag"></div>
+                <span id="hud-bot-name">Bot</span>
+            </div>
+
+            <div class="board-switch">
+                <button type="button" class="small-btn active" id="btn-view-enemy">🎯 Griglia Bot (Mira)</button>
+                <button type="button" class="small-btn" id="btn-view-mine">🛡️ Tua Griglia</button>
+                <button type="button" class="small-btn" id="btn-save-match">💾 Salva</button>
+                <button type="button" class="small-btn" id="btn-exit-match" style="background:#572323; border-color:#823535;">Esci</button>
+            </div>
+        </div>
+
+        <div class="status-strip">
+            <span id="phase-text">Fase: Posiziona le tue unità sulla Tua Griglia</span>
+            <span id="scale-info">Scala unità: base (8x8)</span>
+        </div>
+
+        <div id="fullscreen-viewport">
+            <div id="board-grid"></div>
+        </div>
+
+        <div class="bottom-dock" id="placement-dock">
+            <button type="button" class="unit-chip" id="btn-rot">🔄 Orizzontale</button>
+            <button type="button" class="unit-chip" id="btn-auto-place">⚡ Auto-Schiera</button>
+            <button type="button" class="unit-chip" id="btn-start-fire" disabled style="border-color:#6bc46b;">🔥 Inizia Battaglia</button>
+            <div id="unit-chips" style="display:flex; gap:6px;"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJBUhlPV8HlAC5vKTetVe1CKT3_ypOiQA",
+            authDomain: "prismlikesistem.firebaseapp.com",
+            projectId: "prismlikesistem",
+            storageBucket: "prismlikesistem.firebasestorage.app",
+            messagingSenderId: "670902515722",
+            appId: "1:670902515722:web:51770844204bca190107f3",
+            measurementId: "G-495SC7NW1F"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const NATIONS = [
+            { id: 'italia', name: 'Italia' },
+            { id: 'serbia', name: 'Serbia' },
+            { id: 'slovenia', name: 'Slovenia' },
+            { id: 'croazia', name: 'Croazia' },
+            { id: 'albania', name: 'Albania' },
+            { id: 'grecia', name: 'Grecia' },
+            { id: 'romania', name: 'Romania' },
+            { id: 'bulgaria', name: 'Bulgaria' },
+            { id: 'polonia', name: 'Polonia' },
+            { id: 'germania', name: 'Germania' },
+            { id: 'austria', name: 'Austria' },
+            { id: 'francia', name: 'Francia' },
+            { id: 'spagna', name: 'Spagna' },
+            { id: 'portogallo', name: 'Portogallo' },
+            { id: 'russia', name: 'Russia' },
+            { id: 'ucraina', name: 'Ucraina' },
+            { id: 'svezia', name: 'Svezia' },
+            { id: 'finlandia', name: 'Finlandia' },
+            { id: 'norvegia', name: 'Norvegia' },
+            { id: 'olanda', name: 'Olanda' }
+        ];
+
+        const UNIT_TEMPLATES = {
+            sea: [
+                { id: 'ship1', name: 'Nave 1', size: 1, baseCount: 2, icon: '🚤' },
+                { id: 'ship2', name: 'Nave 2', size: 2, baseCount: 1, icon: '⛴️' },
+                { id: 'ship3', name: 'Nave 3', size: 3, baseCount: 1, icon: '🚢' }
+            ],
+            land: [
+                { id: 'soldiers', name: 'Soldati', size: 1, baseCount: 2, icon: '🪖' },
+                { id: 'tank', name: 'Carro', size: 2, baseCount: 1, icon: '🚜' },
+                { id: 'jeep', name: 'Jeep', size: 2, baseCount: 1, icon: '🚙' }
+            ],
+            sand: [
+                { id: 'soldiers', name: 'Soldati', size: 1, baseCount: 2, icon: '🪖' },
+                { id: 'tank', name: 'Carro', size: 2, baseCount: 1, icon: '🚜' },
+                { id: 'jeep', name: 'Jeep', size: 2, baseCount: 1, icon: '🚙' }
+            ]
+        };
+
+        let currentUser = null;
+        let savedMatches = [];
+        let activeMatch = null;
+
+        let pickedPlayer = null;
+        let pickedBot = null;
+
+        // Vista corrente: 'mine' (schieramento) oppure 'enemy' (mira)
+        let activeBoard = 'mine';
+        let selectedUnitId = null;
+        let isHoriz = true;
+        let isBattleStarted = false;
+        let isGameOver = false;
+
+        // Trascinamento controllato (anti-perdita mappa)
+        let panX = 16;
+        let panY = 16;
+        let dragging = false;
+        let moved = false;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            await loadMatches();
+        });
+
+        async function loadMatches() {
+            savedMatches = [];
+            if (currentUser) {
+                try {
+                    const snap = await getDoc(doc(db, "users", currentUser.uid));
+                    if (snap.exists() && snap.data().simpleSingleplayerMatches) {
+                        savedMatches = snap.data().simpleSingleplayerMatches;
+                    }
+                } catch (e) {
+                    console.warn("Errore lettura cloud:", e);
+                }
+            }
+            if (savedMatches.length === 0) {
+                const raw = localStorage.getItem('bt_simple_sp_matches');
+                if (raw) savedMatches = JSON.parse(raw);
+            }
+            renderSaves();
+        }
+
+        async function saveMatches() {
+            localStorage.setItem('bt_simple_sp_matches', JSON.stringify(savedMatches));
+            if (currentUser) {
+                try {
+                    await updateDoc(doc(db, "users", currentUser.uid), {
+                        simpleSingleplayerMatches: savedMatches
+                    });
+                } catch (e) {
+                    console.warn("Errore salvataggio cloud:", e);
+                }
+            }
+        }
+
+        function renderSaves() {
+            const list = document.getElementById('saves-list');
+            if (!savedMatches.length) {
+                list.innerHTML = `<p style="color:#778877; text-align:center; padding:12px;">Nessuna partita salvata.</p>`;
+                return;
+            }
+            list.innerHTML = '';
+            savedMatches.forEach((m, idx) => {
+                const pNat = NATIONS.find(n => n.id === m.playerNation) || NATIONS[0];
+                const bNat = NATIONS.find(n => n.id === m.botNation) || NATIONS[1];
+                const row = document.createElement('div');
+                row.className = 'save-card';
+                row.innerHTML = `
+                    <div class="save-info">
+                        <div class="flag flag-${pNat.id}"></div>
+                        <span><strong>${pNat.name}</strong> vs <strong>${bNat.name}</strong> (${m.size}x${m.size})</span>
+                    </div>
+                    <div class="save-actions">
+                        <button data-load="${idx}">Apri</button>
+                        <button class="del-btn" data-del="${idx}">✕</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            list.querySelectorAll('[data-load]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeMatch = savedMatches[Number(btn.dataset.load)];
+                    startUIForMatch();
+                });
+            });
+
+            list.querySelectorAll('[data-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    savedMatches.splice(Number(btn.dataset.del), 1);
+                    await saveMatches();
+                    renderSaves();
+                });
+            });
+        }
+
+        // --- SETUP ---
+        const menuScreen = document.getElementById('menu-screen');
+        const setupScreen = document.getElementById('setup-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const pickerEl = document.getElementById('nations-picker');
+        const pickInfoEl = document.getElementById('pick-info');
+        const startMatchBtn = document.getElementById('btn-start-match');
+
+        document.getElementById('btn-new-match').addEventListener('click', () => {
+            pickedPlayer = null;
+            pickedBot = null;
+            menuScreen.classList.add('hidden');
+            setupScreen.classList.remove('hidden');
+            renderPicker();
+        });
+
+        document.getElementById('btn-back-menu').addEventListener('click', () => {
+            setupScreen.classList.add('hidden');
+            menuScreen.classList.remove('hidden');
+        });
+
+        function renderPicker() {
+            pickerEl.innerHTML = '';
+            NATIONS.forEach(nat => {
+                const isP = pickedPlayer === nat.id;
+                const isB = pickedBot === nat.id;
+                const card = document.createElement('div');
+                card.className = `nation-card ${isP ? 'player-picked' : ''} ${isB ? 'bot-picked' : ''}`;
+                card.innerHTML = `
+                    ${isP ? '<span class="pick-tag tag-you">TU</span>' : ''}
+                    ${isB ? '<span class="pick-tag tag-bot">BOT</span>' : ''}
+                    <div class="flag flag-${nat.id}"></div>
+                    <span>${nat.name}</span>
+                `;
+                card.addEventListener('click', () => {
+                    if (!pickedPlayer && !isB) {
+                        pickedPlayer = nat.id;
+                    } else if (isP) {
+                        pickedPlayer = null;
+                    } else if (!pickedBot) {
+                        pickedBot = nat.id;
+                    } else if (isB) {
+                        pickedBot = null;
+                    } else {
+                        pickedBot = nat.id;
+                    }
+                    renderPicker();
+                });
+                pickerEl.appendChild(card);
+            });
+
+            startMatchBtn.disabled = !(pickedPlayer && pickedBot);
+            const pName = NATIONS.find(n => n.id === pickedPlayer)?.name;
+            const bName = NATIONS.find(n => n.id === pickedBot)?.name;
+            pickInfoEl.textContent = `Tua nazione: ${pName || '—'} | Nazione Bot: ${bName || '—'}`;
+        }
+
+        // Ogni 5 pixel/caselle aggiunti oltre la base 8 aggiunge +1 unità per tipo
+        function getRosterForSize(terrain, size) {
+            const extraSteps = Math.max(0, Math.floor((size - 8) / 5));
+            return UNIT_TEMPLATES[terrain].map(u => ({
+                ...u,
+                maxCount: u.baseCount + extraSteps
+            }));
+        }
+
+        function randomFleet(terrain, size) {
+            const roster = getRosterForSize(terrain, size);
+            const occupied = new Set();
+            const units = [];
+
+            for (const uDef of roster) {
+                for (let count = 0; count < uDef.maxCount; count++) {
+                    for (let attempt = 0; attempt < 400; attempt++) {
+                        const horiz = Math.random() < 0.5;
+                        const sx = Math.floor(Math.random() * size);
+                        const sy = Math.floor(Math.random() * size);
+                        const cells = [];
+                        let ok = true;
+
+                        for (let s = 0; s < uDef.size; s++) {
+                            const nx = horiz ? sx + s : sx;
+                            const ny = horiz ? sy : sy + s;
+                            if (nx >= size || ny >= size) { ok = false; break; }
+                            const idx = ny * size + nx;
+                            if (occupied.has(idx)) { ok = false; break; }
+                            cells.push(idx);
+                        }
+
+                        if (ok) {
+                            cells.forEach(c => occupied.add(c));
+                            units.push({ typeId: uDef.id, cells, hits: [] });
+                            break;
+                        }
+                    }
+                }
+            }
+            return units;
+        }
+
+        document.getElementById('btn-start-match').addEventListener('click', async () => {
+            const size = Math.max(8, Math.min(50, Number(document.getElementById('grid-size').value) || 13));
+            const terrain = document.getElementById('terrain-select').value;
+
+            activeMatch = {
+                id: 'sp_' + Date.now(),
+                date: new Date().toLocaleDateString('it-IT'),
+                size,
+                terrain,
+                playerNation: pickedPlayer,
+                botNation: pickedBot,
+                myUnits: [],
+                botUnits: randomFleet(terrain, size),
+                myShots: [], // colpi sparati da te sul bot
+                botShots: [], // colpi sparati dal bot su di te
+                battleStarted: false,
+                gameOver: false
+            };
+
+            savedMatches.unshift(activeMatch);
+            await saveMatches();
+
+            setupScreen.classList.add('hidden');
+            startUIForMatch();
+        });
+
+        // --- GIOCO ---
+        const viewport = document.getElementById('fullscreen-viewport');
+        const boardGrid = document.getElementById('board-grid');
+        const viewEnemyBtn = document.getElementById('btn-view-enemy');
+        const viewMineBtn = document.getElementById('btn-view-mine');
+        const startFireBtn = document.getElementById('btn-start-fire');
+        const placementDock = document.getElementById('placement-dock');
+
+        function startUIForMatch() {
+            menuScreen.classList.add('hidden');
+            setupScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            const pNat = NATIONS.find(n => n.id === activeMatch.playerNation) || NATIONS[0];
+            const bNat = NATIONS.find(n => n.id === activeMatch.botNation) || NATIONS[1];
+
+            document.getElementById('hud-my-flag').className = `flag flag-${pNat.id}`;
+            document.getElementById('hud-my-name').textContent = pNat.name;
+            document.getElementById('hud-bot-flag').className = `flag flag-${bNat.id}`;
+            document.getElementById('hud-bot-name').textContent = bNat.name;
+
+            isBattleStarted = Boolean(activeMatch.battleStarted);
+            isGameOver = Boolean(activeMatch.gameOver);
+            activeBoard = isBattleStarted ? 'enemy' : 'mine';
+
+            const roster = getRosterForSize(activeMatch.terrain, activeMatch.size);
+            selectedUnitId = roster[0].id;
+
+            const extraSteps = Math.max(0, Math.floor((activeMatch.size - 8) / 5));
+            document.getElementById('scale-info').textContent =
+                `Griglia ${activeMatch.size}x${activeMatch.size} • +${extraSteps} unità per tipo (ogni +5 caselle)`;
+
+            panX = 16;
+            panY = 16;
+            clampAndApplyPan();
+            refreshGameUI();
+        }
+
+        function requiredUnitsTotal() {
+            const roster = getRosterForSize(activeMatch.terrain, activeMatch.size);
+            return roster.reduce((sum, item) => sum + item.maxCount, 0);
+        }
+
+        function refreshGameUI() {
+            viewMineBtn.classList.toggle('active', activeBoard === 'mine');
+            viewEnemyBtn.classList.toggle('active', activeBoard === 'enemy');
+
+            const totalReq = requiredUnitsTotal();
+            startFireBtn.disabled = activeMatch.myUnits.length < totalReq || isBattleStarted;
+            placementDock.classList.toggle('hidden', isBattleStarted || isGameOver);
+
+            const phaseEl = document.getElementById('phase-text');
+            if (isGameOver) {
+                phaseEl.textContent = "Partita conclusa.";
+            } else if (!isBattleStarted) {
+                phaseEl.textContent = `Schieramento: ${activeMatch.myUnits.length}/${totalReq} unità piazzate sulla Tua Griglia`;
+            } else if (activeBoard === 'enemy') {
+                phaseEl.textContent = "Battaglia in corso: clicca su una casella della Griglia Bot per mirare!";
+            } else {
+                phaseEl.textContent = "Tua Griglia: osserva le tue unità e i colpi del Bot.";
+            }
+
+            renderChips();
+            renderBoard();
+            clampAndApplyPan();
+        }
+
+        function renderChips() {
+            const roster = getRosterForSize(activeMatch.terrain, activeMatch.size);
+            const chipsWrap = document.getElementById('unit-chips');
+            chipsWrap.innerHTML = '';
+
+            roster.forEach(uDef => {
+                const placed = activeMatch.myUnits.filter(u => u.typeId === uDef.id).length;
+                const rem = uDef.maxCount - placed;
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = `unit-chip ${selectedUnitId === uDef.id ? 'active' : ''}`;
+                chip.disabled = rem <= 0;
+                chip.textContent = `${uDef.icon} ${uDef.name} (${rem}/${uDef.maxCount})`;
+                chip.addEventListener('click', () => {
+                    selectedUnitId = uDef.id;
+                    renderChips();
+                });
+                chipsWrap.appendChild(chip);
+            });
+        }
+
+        function renderBoard() {
+            const size = activeMatch.size;
+            const cellPx = 38;
+            boardGrid.style.gridTemplateColumns = `repeat(${size}, ${cellPx}px)`;
+            boardGrid.innerHTML = '';
+
+            const frag = document.createDocumentFragment();
+            const roster = getRosterForSize(activeMatch.terrain, size);
+
+            if (activeBoard === 'mine') {
+                const unitCellIcon = {};
+                activeMatch.myUnits.forEach(u => {
+                    const def = roster.find(r => r.id === u.typeId);
+                    u.cells.forEach(c => { unitCellIcon[c] = def ? def.icon : '■'; });
+                });
+
+                for (let i = 0; i < size * size; i++) {
+                    const cell = document.createElement('div');
+                    const isShot = activeMatch.botShots.includes(i);
+                    const isHit = isShot && Boolean(unitCellIcon[i]);
+                    const isMiss = isShot && !unitCellIcon[i];
+
+                    cell.className = `cell t-${activeMatch.terrain}`;
+                    if (isHit) {
+                        cell.classList.add('hit');
+                        cell.textContent = '💥';
+                    } else if (isMiss) {
+                        cell.classList.add('miss');
+                        cell.textContent = '•';
+                    } else if (unitCellIcon[i]) {
+                        cell.classList.add('my-unit');
+                        cell.textContent = unitCellIcon[i];
+                    }
+
+                    if (!isBattleStarted && !isGameOver) {
+                        cell.addEventListener('click', () => {
+                            if (!moved) placePlayerUnitAt(i);
+                        });
+                    }
+                    frag.appendChild(cell);
+                }
+            } else {
+                for (let i = 0; i < size * size; i++) {
+                    const cell = document.createElement('div');
+                    const wasShot = activeMatch.myShots.includes(i);
+                    const hitUnit = activeMatch.botUnits.find(u => u.cells.includes(i));
+                    const isHit = wasShot && Boolean(hitUnit);
+                    const isMiss = wasShot && !hitUnit;
+
+                    cell.className = `cell t-${activeMatch.terrain}`;
+                    if (isHit) {
+                        cell.classList.add('hit');
+                        cell.textContent = '💥';
+                    } else if (isMiss) {
+                        cell.classList.add('miss');
+                        cell.textContent = '•';
+                    }
+
+                    if (isBattleStarted && !isGameOver && !wasShot) {
+                        cell.addEventListener('click', () => {
+                            if (!moved) fireAtBot(i);
+                        });
+                    }
+                    frag.appendChild(cell);
+                }
+            }
+
+            boardGrid.appendChild(frag);
+        }
+
+        function placePlayerUnitAt(startCell) {
+            const roster = getRosterForSize(activeMatch.terrain, activeMatch.size);
+            const uDef = roster.find(r => r.id === selectedUnitId);
+            if (!uDef) return;
+
+            const placed = activeMatch.myUnits.filter(u => u.typeId === uDef.id).length;
+            if (placed >= uDef.maxCount) return;
+
+            const size = activeMatch.size;
+            const sx = startCell % size;
+            const sy = Math.floor(startCell / size);
+            const cells = [];
+
+            for (let s = 0; s < uDef.size; s++) {
+                const nx = isHoriz ? sx + s : sx;
+                const ny = isHoriz ? sy : sy + s;
+                if (nx >= size || ny >= size) return;
+                cells.push(ny * size + nx);
+            }
+
+            const taken = new Set(activeMatch.myUnits.flatMap(u => u.cells));
+            if (cells.some(c => taken.has(c))) return;
+
+            activeMatch.myUnits.push({ typeId: uDef.id, cells, hits: [] });
+            if (placed + 1 >= uDef.maxCount) {
+                const next = roster.find(r => activeMatch.myUnits.filter(u => u.typeId === r.id).length < r.maxCount);
+                if (next) selectedUnitId = next.id;
+            }
+            refreshGameUI();
+        }
+
+        async function fireAtBot(cellIdx) {
+            if (activeMatch.myShots.includes(cellIdx) || isGameOver) return;
+            activeMatch.myShots.push(cellIdx);
+
+            const hitU = activeMatch.botUnits.find(u => u.cells.includes(cellIdx));
+            if (hitU) hitU.hits.push(cellIdx);
+
+            const botAllDown = activeMatch.botUnits.every(u => u.hits.length >= u.cells.length);
+            if (botAllDown) {
+                isGameOver = true;
+                activeMatch.gameOver = true;
+                await saveMatches();
+                refreshGameUI();
+                alert("🏆 Hai vinto! Tutte le unità del Bot sono state abbattute.");
+                return;
+            }
+
+            // Turno del Bot
+            botTakeTurn();
+
+            const myAllDown = activeMatch.myUnits.every(u => u.hits.length >= u.cells.length);
+            if (myAllDown) {
+                isGameOver = true;
+                activeMatch.gameOver = true;
+                await saveMatches();
+                refreshGameUI();
+                alert("💥 Il Bot ha abbattuto tutte le tue unità.");
+                return;
+            }
+
+            await saveMatches();
+            refreshGameUI();
+        }
+
+        function botTakeTurn() {
+            const total = activeMatch.size * activeMatch.size;
+            const available = [];
+            for (let i = 0; i < total; i++) {
+                if (!activeMatch.botShots.includes(i)) available.push(i);
+            }
+            if (!available.length) return;
+
+            const pick = available[Math.floor(Math.random() * available.length)];
+            activeMatch.botShots.push(pick);
+            const myHitU = activeMatch.myUnits.find(u => u.cells.includes(pick));
+            if (myHitU) myHitU.hits.push(pick);
+        }
+
+        // Trascinamento guidato (impedisce di perdere la griglia fuori schermo)
+        function clampAndApplyPan() {
+            const boardW = activeMatch.size * 38 + 4;
+            const boardH = activeMatch.size * 38 + 4;
+            const vw = viewport.clientWidth;
+            const vh = viewport.clientHeight;
+            const margin = 70;
+
+            const minX = Math.min(margin, vw - boardW - margin);
+            const maxX = Math.max(vw - margin, margin);
+            const minY = Math.min(margin, vh - boardH - margin);
+            const maxY = Math.max(vh - margin, margin);
+
+            panX = Math.max(minX, Math.min(maxX, panX));
+            panY = Math.max(minY, Math.min(maxY, panY));
+            boardGrid.style.transform = `translate3d(${panX}px, ${panY}px, 0)`;
+        }
+
+        viewport.addEventListener('pointerdown', (e) => {
+            dragging = true;
+            moved = false;
+            dragOffsetX = e.clientX - panX;
+            dragOffsetY = e.clientY - panY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const nx = e.clientX - dragOffsetX;
+            const ny = e.clientY - dragOffsetY;
+            if (Math.hypot(nx - panX, ny - panY) > 5) moved = true;
+            panX = nx;
+            panY = ny;
+            clampAndApplyPan();
+        });
+
+        window.addEventListener('pointerup', () => { dragging = false; });
+
+        viewMineBtn.addEventListener('click', () => {
+            activeBoard = 'mine';
+            refreshGameUI();
+        });
+
+        viewEnemyBtn.addEventListener('click', () => {
+            activeBoard = 'enemy';
+            refreshGameUI();
+        });
+
+        document.getElementById('btn-rot').addEventListener('click', (e) => {
+            isHoriz = !isHoriz;
+            e.target.textContent = isHoriz ? '🔄 Orizzontale' : '🔄 Verticale';
+        });
+
+        document.getElementById('btn-auto-place').addEventListener('click', () => {
+            activeMatch.myUnits = randomFleet(activeMatch.terrain, activeMatch.size);
+            refreshGameUI();
+        });
+
+        startFireBtn.addEventListener('click', async () => {
+            isBattleStarted = true;
+            activeMatch.battleStarted = true;
+            activeBoard = 'enemy';
+            await saveMatches();
+            refreshGameUI();
+        });
+
+        document.getElementById('btn-save-match').addEventListener('click', async () => {
+            await saveMatches();
+            alert("Partita salvata!");
+        });
+
+        document.getElementById('btn-exit-match').addEventListener('click', () => {
+            gameScreen.classList.add('hidden');
+            menuScreen.classList.remove('hidden');
+            renderSaves();
+        });
+    </script>
+</body>
+</html>
