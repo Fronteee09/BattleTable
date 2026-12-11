@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Semplice - BattleTable</title>
+    <link rel="icon" type="image/png" href="battletablelogo.png">
+
+    <style>
+        /* Reset di base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Sfondo generale */
+        body {
+            background-color: #121212;
+            background-image: radial-gradient(circle at center, #1e241e 0%, #0a0c0a 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Box centrale con sfondo nero opacizzato */
+        .menu-box {
+            background-color: rgba(0, 0, 0, 0.75);
+            border: 2px solid #3a4a3a;
+            border-radius: 16px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        /* Titolo della sezione */
+        h1 {
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: #e0e0e0;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #9cb09c;
+            margin-bottom: 30px;
+        }
+
+        /* Contenitore dei tasti */
+        .nav-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Stile dei tasti */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            color: #ffffff;
+            background-color: #2c3e2c;
+            border: 1px solid #4a664a;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover, .btn:active {
+            background-color: #3e573e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 102, 74, 0.4);
+        }
+
+        /* Tasto Torna Indietro */
+        .btn-back {
+            background-color: #1f2421;
+            border-color: #3a423d;
+            margin-top: 12px;
+            font-size: 1rem;
+        }
+
+        .btn-back:hover, .btn-back:active {
+            background-color: #2d3430;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menu-box">
+        <h1>Match Semplice</h1>
+        <p class="subtitle">Scegli se giocare in singolo o in multiplayer</p>
+
+        <div class="nav-buttons">
+            <a href="singleplayersemplice.html" class="btn">Singleplayer</a>
+            <a href="multiplayersemplice.html" class="btn">Multiplayer</a>
+            <a href="index.html" class="btn btn-back">← Torna al Menu</a>
+        </div>
+    </div>
+
+</body>
+</html>
