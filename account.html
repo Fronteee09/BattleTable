@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account - BattleTable</title>
+    <link rel="icon" type="image/png" href="battletablelogo.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            background-image: radial-gradient(circle at center, #1e241e 0%, #0a0c0a 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .menu-box {
+            background-color: rgba(0, 0, 0, 0.75);
+            border: 2px solid #3a4a3a;
+            border-radius: 16px;
+            padding: 35px 30px;
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            color: #e0e0e0;
+        }
+
+        /* Tab Accedi / Registrati */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background-color: #1a211a;
+            border: 1px solid #3a4a3a;
+            color: #a0b0a0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: #2c3e2c;
+            border-color: #6b8e6b;
+            color: #ffffff;
+        }
+
+        /* Campi del form */
+        .form-group {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            color: #b0c4b0;
+        }
+
+        .optional-tag {
+            font-size: 0.75rem;
+            color: #7d8f7d;
+            font-style: italic;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #3a4a3a;
+            background-color: rgba(20, 25, 20, 0.9);
+            color: #ffffff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #6b8e6b;
+        }
+
+        /* Tasti principali */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            color: #ffffff;
+            background-color: #2c3e2c;
+            border: 1px solid #4a664a;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: #3e573e;
+            transform: translateY(-2px);
+        }
+
+        .btn-back {
+            background-color: #1f2421;
+            border-color: #3a423d;
+            margin-top: 20px;
+            font-size: 0.95rem;
+        }
+
+        .btn-logout {
+            background-color: #5c2626;
+            border-color: #8a3a3a;
+            margin-top: 20px;
+        }
+
+        .btn-logout:hover {
+            background-color: #783232;
+        }
+
+        /* Messaggi di errore / successo */
+        #status-msg {
+            margin-top: 15px;
+            font-size: 0.95rem;
+            min-height: 22px;
+        }
+
+        .error { color: #ff6b6b; }
+        .success { color: #6bff8e; }
+
+        /* Sezione profilo loggato */
+        .profile-info {
+            background-color: rgba(30, 40, 30, 0.6);
+            border: 1px solid #3a4a3a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .profile-info p {
+            margin: 8px 0;
+            font-size: 1.05rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menu-box">
+        <h1>Account</h1>
+
+        <!-- SEZIONE NON LOGGATO (Login / Registrazione) -->
+        <div id="auth-section">
+            <div class="tabs">
+                <button type="button" class="tab-btn active" id="tab-login">Accedi</button>
+                <button type="button" class="tab-btn" id="tab-register">Registrati</button>
+            </div>
+
+            <form id="auth-form">
+                <div class="form-group">
+                    <label for="nickname">Nickname *</label>
+                    <input type="text" id="nickname" placeholder="Es. Comandante99" required>
+                </div>
+
+                <div class="form-group" id="email-group">
+                    <label for="email">Email <span class="optional-tag">(Facoltativa - più sicura)</span></label>
+                    <input type="email" id="email" placeholder="tua@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password * <span class="optional-tag">(Min. 6 caratteri)</span></label>
+                    <input type="password" id="password" placeholder="••••••••" minlength="6" required>
+                </div>
+
+                <button type="submit" class="btn" id="submit-btn">Entra in Battaglia</button>
+            </form>
+        </div>
+
+        <!-- SEZIONE LOGGATO (Profilo Comandante) -->
+        <div id="profile-section" class="hidden">
+            <div class="profile-info">
+                <p><strong>Comandante:</strong> <span id="user-nickname">Caricamento...</span></p>
+                <p><strong>Email:</strong> <span id="user-email">-</span></p>
+                <p><strong>Territori Conquistati:</strong> <span id="user-territories">1 / 9</span></p>
+            </div>
+            <button type="button" class="btn btn-logout" id="logout-btn">Disconnetti</button>
+        </div>
+
+        <div id="status-msg"></div>
+
+        <a href="index.html" class="btn btn-back">← Torna al Menu</a>
+    </div>
+
+    <!-- Script Firebase Modulare -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged,
+            updateProfile
+        } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            getDoc 
+        } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+        // La tua configurazione Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJBUhlPV8HlAC5vKTetVe1CKT3_ypOiQA",
+            authDomain: "prismlikesistem.firebaseapp.com",
+            projectId: "prismlikesistem",
+            storageBucket: "prismlikesistem.firebasestorage.app",
+            messagingSenderId: "670902515722",
+            appId: "1:670902515722:web:51770844204bca190107f3",
+            measurementId: "G-495SC7NW1F"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Elementi UI
+        const tabLogin = document.getElementById('tab-login');
+        const tabRegister = document.getElementById('tab-register');
+        const authForm = document.getElementById('auth-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const statusMsg = document.getElementById('status-msg');
+        const authSection = document.getElementById('auth-section');
+        const profileSection = document.getElementById('profile-section');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        let isRegisterMode = false;
+
+        // Cambio tra Accedi e Registrati
+        tabLogin.addEventListener('click', () => {
+            isRegisterMode = false;
+            tabLogin.classList.add('active');
+            tabRegister.classList.remove('active');
+            submitBtn.textContent = "Entra in Battaglia";
+            statusMsg.textContent = "";
+        });
+
+        tabRegister.addEventListener('click', () => {
+            isRegisterMode = true;
+            tabRegister.classList.add('active');
+            tabLogin.classList.remove('active');
+            submitBtn.textContent = "Crea Account";
+            statusMsg.textContent = "";
+        });
+
+        // Funzione per generare un'email interna se l'utente non la inserisce
+        function resolveEmail(nickname, rawEmail) {
+            if (rawEmail && rawEmail.trim() !== "") {
+                return rawEmail.trim();
+            }
+            const cleanNick = nickname.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            return `${cleanNick}@battletable.local`;
+        }
+
+        // Gestione invio form
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            statusMsg.textContent = "Connessione al comando centrale...";
+            statusMsg.className = "";
+
+            const nickname = document.getElementById('nickname').value.trim();
+            const rawEmail = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            const authEmail = resolveEmail(nickname, rawEmail);
+
+            try {
+                if (isRegisterMode) {
+                    // REGISTRAZIONE
+                    const userCredential = await createUserWithEmailAndPassword(auth, authEmail, password);
+                    const user = userCredential.user;
+
+                    // Salva il nickname nel profilo Auth
+                    await updateProfile(user, { displayName: nickname });
+
+                    // Crea il profilo del giocatore su Firestore (con la prima piastrella già sbloccata)
+                    await setDoc(doc(db, "users", user.uid), {
+                        nickname: nickname,
+                        email: rawEmail || "Nessuna (Accesso rapido)",
+                        territories: [0], // La piastrella 0 (base iniziale) è già conquistata
+                        wins: 0,
+                        createdAt: new Date().toISOString()
+                    });
+
+                    statusMsg.textContent = "Account creato con successo!";
+                    statusMsg.className = "success";
+                } else {
+                    // ACCESSO
+                    await signInWithEmailAndPassword(auth, authEmail, password);
+                    statusMsg.textContent = "Accesso effettuato!";
+                    statusMsg.className = "success";
+                }
+            } catch (error) {
+                console.error(error);
+                statusMsg.className = "error";
+                if (error.code === 'auth/email-already-in-use') {
+                    statusMsg.textContent = "Nickname o Email già registrati!";
+                } else if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+                    statusMsg.textContent = "Credenziali errate. Controlla nickname/email e password.";
+                } else if (error.code === 'auth/weak-password') {
+                    statusMsg.textContent = "La password deve avere almeno 6 caratteri.";
+                } else {
+                    statusMsg.textContent = "Errore: " + error.message;
+                }
+            }
+        });
+
+        // Controllo stato utente (Loggato vs Non Loggato)
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                authSection.classList.add('hidden');
+                profileSection.classList.remove('hidden');
+
+                document.getElementById('user-nickname').textContent = user.displayName || "Comandante";
+                
+                // Recupera dati extra da Firestore
+                try {
+                    const docSnap = await getDoc(doc(db, "users", user.uid));
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        document.getElementById('user-nickname').textContent = data.nickname;
+                        document.getElementById('user-email').textContent = data.email;
+                        document.getElementById('user-territories').textContent = `${data.territories.length} / 9`;
+                    }
+                } catch (err) {
+                    console.log("Errore lettura Firestore:", err);
+                }
+            } else {
+                authSection.classList.remove('hidden');
+                profileSection.classList.add('hidden');
+            }
+        });
+
+        // Logout
+        logoutBtn.addEventListener('click', async () => {
+            await signOut(auth);
+            statusMsg.textContent = "Disconnesso.";
+            statusMsg.className = "";
+        });
+    </script>
+
+</body>
+</html>
