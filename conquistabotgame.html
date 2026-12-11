@@ -25,7 +25,7 @@
 
         .hidden { display: none !important; }
 
-        /* --- CONTENITORI MENU E SETUP --- */
+        /* --- MENU E SETUP --- */
         .center-screen {
             display: flex;
             justify-content: center;
@@ -95,7 +95,7 @@
             font-size: 0.95rem;
         }
 
-        /* Lista Partite Salvate */
+        /* Salvataggi */
         .saves-list {
             display: flex;
             flex-direction: column;
@@ -139,7 +139,7 @@
             margin-left: 5px;
         }
 
-        /* --- SETUP NUOVA PARTITA --- */
+        /* Setup Nuova Partita */
         .setup-row {
             display: flex;
             gap: 15px;
@@ -147,9 +147,7 @@
             text-align: left;
         }
 
-        .setup-field {
-            flex: 1;
-        }
+        .setup-field { flex: 1; }
 
         .setup-field label {
             display: block;
@@ -227,15 +225,12 @@
             overflow: hidden;
             flex-shrink: 0;
         }
-        .flag-sm { width: 24px; height: 16px; }
 
         .flag-italia { background: linear-gradient(90deg, #009246 33.3%, #fff 33.3% 66.6%, #ce2b37 66.6%); }
         .flag-serbia { background: linear-gradient(180deg, #c6363c 33.3%, #0c4076 33.3% 66.6%, #fff 66.6%); }
         .flag-slovenia { background: linear-gradient(180deg, #fff 33.3%, #005ce6 33.3% 66.6%, #ed1c24 66.6%); }
         .flag-croazia { background: linear-gradient(180deg, #ff0000 33.3%, #fff 33.3% 66.6%, #171796 66.6%); }
-        .flag-albania {
-            background: #e41e20;
-        }
+        .flag-albania { background: #e41e20; }
         .flag-albania::after {
             content: ""; position: absolute; inset: 6px 11px;
             background: #000; clip-path: polygon(50% 0%, 100% 35%, 80% 100%, 20% 100%, 0% 35%);
@@ -278,7 +273,7 @@
         }
         .flag-olanda { background: linear-gradient(180deg, #ae1c28 33.3%, #fff 33.3% 66.6%, #21468b 66.6%); }
 
-        /* --- SCHERMATA DI GIOCO (MAPPA ZOOMABILE) --- */
+        /* --- SCHERMATA DI GIOCO --- */
         #game-screen {
             position: fixed;
             inset: 0;
@@ -288,7 +283,7 @@
         }
 
         .top-hud {
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(0, 0, 0, 0.88);
             border-bottom: 2px solid #3a4a3a;
             padding: 10px 15px;
             display: flex;
@@ -303,6 +298,16 @@
             display: flex;
             align-items: center;
             gap: 10px;
+        }
+
+        .generals-pill {
+            background: #1f2a1f;
+            border: 1px solid #ffd700;
+            color: #ffd700;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
         }
 
         .hud-btn {
@@ -335,11 +340,11 @@
             left: 0;
             display: grid;
             transform-origin: 0 0;
+            will-change: transform;
             border: 2px solid #4a664a;
             box-shadow: 0 0 40px rgba(0,0,0,0.9);
         }
 
-        /* PIASTRELLE DELLA MAPPA */
         .tile {
             width: 34px;
             height: 34px;
@@ -356,12 +361,8 @@
             z-index: 5;
         }
 
-        /* Terreni */
-        .terrain-sea {
-            background-color: #133b5c;
-        }
+        .terrain-sea { background-color: #133b5c; }
 
-        /* Terra = Piastrella a strisce */
         .terrain-land {
             background-color: #2d4c2b;
             background-image: repeating-linear-gradient(
@@ -373,14 +374,12 @@
             );
         }
 
-        /* Sabbia = Piastrella a pois */
         .terrain-sand {
             background-color: #c2a85d;
             background-image: radial-gradient(rgba(80, 60, 20, 0.45) 1.5px, transparent 1.5px);
             background-size: 6px 6px;
         }
 
-        /* Indicatore Proprietario sulla Piastrella */
         .tile-owner-badge {
             width: 18px;
             height: 12px;
@@ -388,6 +387,16 @@
             border: 1px solid #000;
             box-shadow: 0 1px 3px rgba(0,0,0,0.8);
             pointer-events: none;
+        }
+
+        .tile-general-star {
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            font-size: 0.65rem;
+            color: #ffd700;
+            text-shadow: 0 0 3px #000;
+            line-height: 1;
         }
 
         .tile-configured-dot {
@@ -401,7 +410,6 @@
             border: 1px solid #000;
         }
 
-        /* Controlli Zoom in basso a destra */
         .zoom-controls {
             position: fixed;
             bottom: 20px;
@@ -428,7 +436,7 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.82);
+            background: rgba(0, 0, 0, 0.84);
             backdrop-filter: blur(4px);
             display: flex;
             justify-content: center;
@@ -441,20 +449,59 @@
             background: #121712;
             border: 2px solid #4a664a;
             border-radius: 16px;
-            padding: 20px;
+            padding: 18px;
             width: 100%;
-            max-width: 440px;
+            max-width: 450px;
             text-align: center;
             box-shadow: 0 15px 40px rgba(0,0,0,0.95);
+            max-height: 92vh;
+            overflow-y: auto;
         }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             padding-bottom: 8px;
             border-bottom: 1px solid #2e3b2e;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #3a4a3a;
+            background: #1a211a;
+            color: #b0c4b0;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .mode-btn.active {
+            background: #2c3e2c;
+            border-color: #ffd700;
+            color: #fff;
+        }
+
+        .general-box {
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
         }
 
         .tactical-grid-8x8 {
@@ -462,16 +509,16 @@
             grid-template-columns: repeat(8, 1fr);
             gap: 2px;
             width: 100%;
-            max-width: 320px;
+            max-width: 310px;
             aspect-ratio: 1 / 1;
-            margin: 12px auto;
+            margin: 10px auto;
             padding: 4px;
             border: 2px solid #557555;
             border-radius: 6px;
         }
 
         .sub-cell {
-            border: 1px solid rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.2);
             cursor: pointer;
             display: flex;
             justify-content: center;
@@ -480,22 +527,33 @@
             font-weight: bold;
         }
 
-        .sub-cell:hover {
-            background-color: rgba(255,255,255,0.2);
-        }
+        .sub-cell:hover { background-color: rgba(255,255,255,0.2); }
 
         .sub-cell.occupied {
-            background-color: #e67e22 !important;
+            background-color: rgba(230, 126, 34, 0.85) !important;
             border-color: #fff;
             color: #000;
         }
 
-        /* Selettore Unità */
+        .sub-cell.hit {
+            background-color: #d62828 !important;
+            color: #fff;
+        }
+
+        .sub-cell.miss {
+            background-color: rgba(255, 255, 255, 0.25) !important;
+            color: #fff;
+        }
+
+        .sub-cell.exposed-target {
+            box-shadow: inset 0 0 0 2px #ffd700;
+        }
+
         .unit-roster {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
         .unit-btn {
@@ -505,7 +563,7 @@
             padding: 8px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             text-align: left;
         }
 
@@ -522,13 +580,13 @@
         .modal-actions {
             display: flex;
             gap: 8px;
-            margin-top: 14px;
+            margin-top: 12px;
         }
     </style>
 </head>
 <body>
 
-    <!-- 1. SCHERMATA MENU PARTITE -->
+    <!-- 1. MENU PARTITE -->
     <div id="menu-screen" class="center-screen">
         <div class="menu-box">
             <h1>Conquista Bot</h1>
@@ -545,7 +603,7 @@
         </div>
     </div>
 
-    <!-- 2. SCHERMATA SETUP NUOVA PARTITA -->
+    <!-- 2. SETUP NUOVA PARTITA -->
     <div id="setup-screen" class="center-screen hidden">
         <div class="menu-box">
             <h1>Nuova Campagna</h1>
@@ -562,7 +620,7 @@
             </div>
 
             <p id="setup-instruction" style="font-size:0.85rem; color:#ffd700; margin-bottom:8px;">
-                1. Seleziona 4 nazioni dalla lista, poi clicca sulla TUA nazione per impostarla come Giocatore.
+                Seleziona le nazioni e clicca sulla TUA per impostarla come Giocatore.
             </p>
 
             <div id="nations-grid" class="nations-grid"></div>
@@ -572,7 +630,7 @@
         </div>
     </div>
 
-    <!-- 3. SCHERMATA MAPPA DI GIOCO -->
+    <!-- 3. MAPPA DI GIOCO -->
     <div id="game-screen" class="hidden">
         <div class="top-hud">
             <div class="hud-left">
@@ -583,6 +641,7 @@
                 </div>
             </div>
             <div class="hud-right">
+                <div class="generals-pill" id="hud-generals">⭐ Generali liberi: 5 / 5</div>
                 <button class="hud-btn" id="btn-save-game">💾 Salva</button>
                 <button class="hud-btn" id="btn-exit-game" style="background:#5c2626; border-color:#8a3a3a;">Esci</button>
             </div>
@@ -598,7 +657,7 @@
         </div>
     </div>
 
-    <!-- 4. POP-UP ZOOM PIASTRELLA 8x8 -->
+    <!-- 4. POP-UP TATTICO 8x8 -->
     <div id="tile-modal" class="modal-overlay hidden">
         <div class="tactical-modal">
             <div class="modal-header">
@@ -609,32 +668,44 @@
                 <div id="modal-owner-flag" class="flag"></div>
             </div>
 
+            <div class="mode-switch">
+                <button type="button" class="mode-btn active" id="mode-manual-btn">🎮 Gioca di Persona</button>
+                <button type="button" class="mode-btn" id="mode-general-btn">⭐ Generale (Max 5)</button>
+            </div>
+
+            <div class="general-box">
+                <span id="general-status-text">Generale assegnato: Nessuno</span>
+                <button type="button" class="hud-btn" id="btn-toggle-general" style="padding:5px 10px;">Assegna</button>
+            </div>
+
             <p id="modal-hint" style="font-size:0.8rem; color:#ffd700;">
-                Posiziona le 4 unità nella griglia 8x8
+                Posiziona fino a 4 unità nella griglia 8x8.
             </p>
 
-            <!-- Griglia 8x8 ingrandita -->
             <div id="tactical-grid" class="tactical-grid-8x8"></div>
 
-            <!-- Controlli di piazzamento (solo se la piastrella è tua) -->
             <div id="placement-controls">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
                     <span style="font-size:0.8rem; color:#b0c4b0;">Orientamento:</span>
-                    <button class="hud-btn" id="btn-rotate-unit" style="padding:5px 10px;">🔄 Orizzontale</button>
-                    <button class="hud-btn" id="btn-clear-tile" style="padding:5px 10px; background:#5c2626;">Svuota</button>
+                    <button type="button" class="hud-btn" id="btn-rotate-unit" style="padding:5px 10px;">🔄 Orizzontale</button>
+                    <button type="button" class="hud-btn" id="btn-clear-tile" style="padding:5px 10px; background:#5c2626;">Svuota</button>
                 </div>
-
                 <div id="unit-roster" class="unit-roster"></div>
             </div>
 
+            <div id="battle-controls" class="hidden" style="margin-top:8px;">
+                <button type="button" class="btn" id="btn-general-strike" style="margin-top:0; padding:10px; font-size:0.9rem;">
+                    ⭐ Ordina Attacco al Generale
+                </button>
+            </div>
+
             <div class="modal-actions">
-                <button class="btn" id="btn-save-tile" style="margin-top:0;">Conferma Settore</button>
-                <button class="btn btn-back" id="btn-close-modal" style="margin-top:0;">Chiudi</button>
+                <button type="button" class="btn" id="btn-save-tile" style="margin-top:0;">Conferma Settore</button>
+                <button type="button" class="btn btn-back" id="btn-close-modal" style="margin-top:0;">Chiudi</button>
             </div>
         </div>
     </div>
 
-    <!-- Firebase + Logica di Gioco -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
@@ -654,7 +725,8 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // --- ELENCO DELLE 20 NAZIONI ---
+        const MAX_GENERALS = 5;
+
         const NATIONS = [
             { id: 'italia', name: 'Italia' },
             { id: 'serbia', name: 'Serbia' },
@@ -678,7 +750,6 @@
             { id: 'olanda', name: 'Olanda' }
         ];
 
-        // --- DEFINIZIONE UNITÀ PER TERRENO ---
         const UNITS_BY_TERRAIN = {
             sea: [
                 { id: 'ship1', name: 'Nave da 1', size: 1, max: 2, icon: '🚤' },
@@ -697,16 +768,13 @@
             ]
         };
 
-        // --- STATO GLOBALE ---
         let currentUser = null;
         let savedCampaigns = [];
         let currentCampaign = null;
 
-        // Variabili Setup
         let selectedNations = [];
         let playerNation = null;
 
-        // Variabili Pan & Zoom
         let scale = 1;
         let panX = 40;
         let panY = 40;
@@ -715,22 +783,21 @@
         let startDragX = 0;
         let startDragY = 0;
 
-        // Variabili Pop-up 8x8
         let activeTileIndex = null;
-        let tempUnits = []; // [{ typeId, cells: [0..63], hits: [] }]
+        let playMode = 'manual';
+        let tempUnits = [];
+        let enemyUnits = [];
+        let shotsFired = [];
         let selectedUnitTypeId = null;
         let isHorizontal = true;
 
-        // --- INIZIALIZZAZIONE FIREBASE / SALVATAGGI ---
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
             await loadCampaigns();
         });
 
         async function loadCampaigns() {
-            const listEl = document.getElementById('saves-list');
             savedCampaigns = [];
-
             if (currentUser) {
                 try {
                     const snap = await getDoc(doc(db, "users", currentUser.uid));
@@ -738,15 +805,13 @@
                         savedCampaigns = snap.data().botCampaigns;
                     }
                 } catch (e) {
-                    console.warn("Errore caricamento cloud, uso locale:", e);
+                    console.warn("Errore caricamento cloud:", e);
                 }
             }
-
             if (savedCampaigns.length === 0) {
                 const local = localStorage.getItem('bt_bot_campaigns');
                 if (local) savedCampaigns = JSON.parse(local);
             }
-
             renderSavesList();
         }
 
@@ -758,7 +823,7 @@
                         botCampaigns: savedCampaigns
                     });
                 } catch (e) {
-                    console.warn("Salvataggio cloud non riuscito (salvato in locale):", e);
+                    console.warn("Salvataggio cloud non riuscito:", e);
                 }
             }
         }
@@ -769,7 +834,6 @@
                 listEl.innerHTML = `<p style="color:#778877; text-align:center; padding:15px;">Nessuna partita salvata. Crea una nuova campagna!</p>`;
                 return;
             }
-
             listEl.innerHTML = '';
             savedCampaigns.forEach((camp, idx) => {
                 const nationObj = NATIONS.find(n => n.id === camp.playerNation) || NATIONS[0];
@@ -794,6 +858,7 @@
             listEl.querySelectorAll('[data-play]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     currentCampaign = savedCampaigns[Number(btn.dataset.play)];
+                    ensureCampaignFields(currentCampaign);
                     openGameScreen();
                 });
             });
@@ -807,7 +872,13 @@
             });
         }
 
-        // --- LOGICA SETUP NUOVA PARTITA ---
+        function ensureCampaignFields(camp) {
+            if (!camp.activeGenerals) camp.activeGenerals = [];
+            if (!camp.enemyTileUnits) camp.enemyTileUnits = {};
+            if (!camp.tileShots) camp.tileShots = {};
+        }
+
+        // --- SETUP NUOVA PARTITA ---
         const menuScreen = document.getElementById('menu-screen');
         const setupScreen = document.getElementById('setup-screen');
         const gameScreen = document.getElementById('game-screen');
@@ -862,15 +933,11 @@
                             selectedNations.push(nat.id);
                             if (!playerNation) playerNation = nat.id;
                         }
+                    } else if (playerNation !== nat.id) {
+                        playerNation = nat.id;
                     } else {
-                        // Se è già selezionata ma non è ancora quella del giocatore, la imposta come giocatore;
-                        // se è già quella del giocatore, la deseleziona
-                        if (playerNation !== nat.id) {
-                            playerNation = nat.id;
-                        } else {
-                            selectedNations = selectedNations.filter(id => id !== nat.id);
-                            playerNation = selectedNations[0] || null;
-                        }
+                        selectedNations = selectedNations.filter(id => id !== nat.id);
+                        playerNation = selectedNations[0] || null;
                     }
                     renderNationsSetup();
                 });
@@ -885,16 +952,15 @@
                 setupInstruction.textContent = `Seleziona ancora ${targetCount - selectedNations.length} nazioni (clicca su una selezionata per sceglierla come TUA).`;
             } else {
                 const pName = NATIONS.find(n => n.id === playerNation)?.name || '';
-                setupInstruction.textContent = `Pronto! Giocherai con: ${pName}. (Clicca su un'altra nazione selezionata per cambiarla)`;
+                setupInstruction.textContent = `Pronto! Giocherai con: ${pName}.`;
             }
         }
 
-        // Generazione della Mappa con Isole/Penisole (Terra a strisce, Sabbia a pois, Mare)
         startCampaignBtn.addEventListener('click', async () => {
             const size = Math.max(8, Math.min(100, Number(gridSizeInput.value) || 16));
             const totalTiles = size * size;
 
-            // 1. Generiamo semi di isole/penisole proporzionali alla mappa
+            // 1. Terreni: Mare, Terra (a strisce), Sabbia (a pois)
             const numIslands = Math.max(2, Math.floor(size / 4));
             const seeds = [];
             for (let i = 0; i < numIslands; i++) {
@@ -905,7 +971,6 @@
                 });
             }
 
-            // 2. Calcoliamo il terreno di ogni piastrella: 'sea', 'sand', 'land'
             const terrain = new Array(totalTiles).fill('sea');
             for (let y = 0; y < size; y++) {
                 for (let x = 0; x < size; x++) {
@@ -917,28 +982,34 @@
                         if (val > maxInfluence) maxInfluence = val;
                     }
                     const idx = y * size + x;
-                    if (maxInfluence > 1.2) {
-                        terrain[idx] = 'land'; // Terra interna (a strisce)
-                    } else if (maxInfluence > 0) {
-                        terrain[idx] = 'sand'; // Costa/Spiaggia (a pois)
-                    }
+                    if (maxInfluence > 1.2) terrain[idx] = 'land';
+                    else if (maxInfluence > 0) terrain[idx] = 'sand';
                 }
             }
 
-            // 3. Assegniamo 1 piastrella base iniziale a ciascuna nazione
-            const owners = new Array(totalTiles).fill(null);
-            const usedIndices = new Set();
+            // 2. Territori già confinanti e NESSUN territorio neutro
+            const nationCenters = selectedNations.map((natId) => ({
+                id: natId,
+                x: Math.floor(Math.random() * size),
+                y: Math.floor(Math.random() * size),
+                jitter: 0.85 + Math.random() * 0.3
+            }));
 
-            selectedNations.forEach(natId => {
-                let idx;
-                let attempts = 0;
-                do {
-                    idx = Math.floor(Math.random() * totalTiles);
-                    attempts++;
-                } while (usedIndices.has(idx) && attempts < 500);
-                usedIndices.add(idx);
-                owners[idx] = natId;
-            });
+            const owners = new Array(totalTiles);
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    let bestNation = nationCenters[0].id;
+                    let bestDist = Infinity;
+                    for (const c of nationCenters) {
+                        const d = Math.hypot(x - c.x, y - c.y) * c.jitter;
+                        if (d < bestDist) {
+                            bestDist = d;
+                            bestNation = c.id;
+                        }
+                    }
+                    owners[y * size + x] = bestNation;
+                }
+            }
 
             currentCampaign = {
                 id: 'camp_' + Date.now(),
@@ -948,7 +1019,10 @@
                 playerNation: playerNation,
                 terrain: terrain,
                 owners: owners,
-                tileUnits: {} // chiavi = indice piastrella, valore = array di unità posizionate
+                tileUnits: {},
+                enemyTileUnits: {},
+                tileShots: {},
+                activeGenerals: []
             };
 
             savedCampaigns.unshift(currentCampaign);
@@ -958,9 +1032,15 @@
             openGameScreen();
         });
 
-        // --- SCHERMATA DI GIOCO & MAPPA PAN/ZOOM ---
+        // --- MAPPA DI GIOCO ---
         const worldGrid = document.getElementById('world-grid');
         const mapViewport = document.getElementById('map-viewport');
+
+        function updateGeneralsHud() {
+            const busy = currentCampaign.activeGenerals.length;
+            const free = Math.max(0, MAX_GENERALS - busy);
+            document.getElementById('hud-generals').textContent = `⭐ Generali liberi: ${free} / ${MAX_GENERALS}`;
+        }
 
         function openGameScreen() {
             menuScreen.classList.add('hidden');
@@ -976,6 +1056,7 @@
             panX = 30;
             panY = 30;
             updateTransform();
+            updateGeneralsHud();
             renderWorldMap();
         }
 
@@ -985,12 +1066,14 @@
             worldGrid.innerHTML = '';
 
             const fragment = document.createDocumentFragment();
+            const busySet = new Set(currentCampaign.activeGenerals);
 
             for (let i = 0; i < size * size; i++) {
                 const tile = document.createElement('div');
                 const tType = currentCampaign.terrain[i];
                 const owner = currentCampaign.owners[i];
                 const hasUnits = currentCampaign.tileUnits[i] && currentCampaign.tileUnits[i].length > 0;
+                const hasGeneral = busySet.has(i);
 
                 tile.className = `tile terrain-${tType}`;
                 tile.dataset.index = i;
@@ -999,6 +1082,13 @@
                     const badge = document.createElement('div');
                     badge.className = `tile-owner-badge flag-${owner}`;
                     tile.appendChild(badge);
+                }
+
+                if (hasGeneral) {
+                    const star = document.createElement('div');
+                    star.className = 'tile-general-star';
+                    star.textContent = '★';
+                    tile.appendChild(star);
                 }
 
                 if (hasUnits) {
@@ -1018,10 +1108,9 @@
         }
 
         function updateTransform() {
-            worldGrid.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+            worldGrid.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
         }
 
-        // Trascinamento (Mouse e Touch)
         mapViewport.addEventListener('pointerdown', (e) => {
             isDragging = true;
             hasDragged = false;
@@ -1031,21 +1120,16 @@
 
         window.addEventListener('pointermove', (e) => {
             if (!isDragging) return;
-            const dx = e.clientX - startDragX;
-            const dy = e.clientY - startDragY;
-            if (Math.hypot(dx - panX, dy - panY) > 5) {
-                hasDragged = true;
-            }
-            panX = dx;
-            panY = dy;
+            const nextX = e.clientX - startDragX;
+            const nextY = e.clientY - startDragY;
+            if (Math.hypot(nextX - panX, nextY - panY) > 5) hasDragged = true;
+            panX = nextX;
+            panY = nextY;
             updateTransform();
         });
 
-        window.addEventListener('pointerup', () => {
-            isDragging = false;
-        });
+        window.addEventListener('pointerup', () => { isDragging = false; });
 
-        // Zoom con rotellina e tasti
         mapViewport.addEventListener('wheel', (e) => {
             e.preventDefault();
             const factor = e.deltaY < 0 ? 1.15 : 0.85;
@@ -1065,7 +1149,7 @@
 
         document.getElementById('btn-save-game').addEventListener('click', async () => {
             await persistCampaigns();
-            alert('Campagna salvata con successo!');
+            alert('Campagna salvata!');
         });
 
         document.getElementById('btn-exit-game').addEventListener('click', () => {
@@ -1074,11 +1158,80 @@
             renderSavesList();
         });
 
+        function isAdjacentToPlayer(tileIndex) {
+            const size = currentCampaign.size;
+            const x = tileIndex % size;
+            const y = Math.floor(tileIndex / size);
+            const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+            return dirs.some(([dx, dy]) => {
+                const nx = x + dx;
+                const ny = y + dy;
+                if (nx < 0 || nx >= size || ny < 0 || ny >= size) return false;
+                return currentCampaign.owners[ny * size + nx] === currentCampaign.playerNation;
+            });
+        }
+
+        function generateEnemyDefense(tType) {
+            const roster = UNITS_BY_TERRAIN[tType];
+            const plan = [roster[0], roster[0], roster[1], roster[2]];
+            const occupied = new Set();
+            const units = [];
+
+            for (const uDef of plan) {
+                for (let attempt = 0; attempt < 200; attempt++) {
+                    const horiz = Math.random() < 0.5;
+                    const sx = Math.floor(Math.random() * 8);
+                    const sy = Math.floor(Math.random() * 8);
+                    const cells = [];
+                    let valid = true;
+
+                    for (let s = 0; s < uDef.size; s++) {
+                        const nx = horiz ? sx + s : sx;
+                        const ny = horiz ? sy : sy + s;
+                        if (nx >= 8 || ny >= 8) { valid = false; break; }
+                        const cIdx = ny * 8 + nx;
+                        if (occupied.has(cIdx)) { valid = false; break; }
+                        cells.push(cIdx);
+                    }
+
+                    if (valid) {
+                        cells.forEach(c => occupied.add(c));
+                        units.push({ typeId: uDef.id, cells, hits: [] });
+                        break;
+                    }
+                }
+            }
+            return units;
+        }
+
+        function getExposedNeighbors(unit, allShots) {
+            if (!unit.hits || unit.hits.length === 0) return [];
+            const exposed = new Set();
+            unit.hits.forEach(hCell => {
+                const x = hCell % 8;
+                const y = Math.floor(hCell / 8);
+                const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+                dirs.forEach(([dx, dy]) => {
+                    const nx = x + dx;
+                    const ny = y + dy;
+                    if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8) {
+                        const nIdx = ny * 8 + nx;
+                        if (!allShots.includes(nIdx)) exposed.add(nIdx);
+                    }
+                });
+            });
+            return Array.from(exposed);
+        }
+
         // --- POP-UP TATTICO 8x8 ---
         const tileModal = document.getElementById('tile-modal');
         const tacticalGridEl = document.getElementById('tactical-grid');
         const unitRosterEl = document.getElementById('unit-roster');
         const rotateBtn = document.getElementById('btn-rotate-unit');
+        const modeManualBtn = document.getElementById('mode-manual-btn');
+        const modeGeneralBtn = document.getElementById('mode-general-btn');
+        const toggleGeneralBtn = document.getElementById('btn-toggle-general');
+        const generalStrikeBtn = document.getElementById('btn-general-strike');
 
         function openTileModal(tileIndex) {
             activeTileIndex = tileIndex;
@@ -1096,75 +1249,200 @@
             const ownerFlagEl = document.getElementById('modal-owner-flag');
             ownerFlagEl.className = owner ? `flag flag-${owner}` : 'hidden';
 
-            // Clona eventuali unità già piazzate in questa piastrella
             tempUnits = JSON.parse(JSON.stringify(currentCampaign.tileUnits[tileIndex] || []));
-            const availableTypes = UNITS_BY_TERRAIN[tType];
-            selectedUnitTypeId = availableTypes[0].id;
+            selectedUnitTypeId = UNITS_BY_TERRAIN[tType][0].id;
+
+            if (!isPlayerTile) {
+                if (!currentCampaign.enemyTileUnits[tileIndex]) {
+                    currentCampaign.enemyTileUnits[tileIndex] = generateEnemyDefense(tType);
+                }
+                if (!currentCampaign.tileShots[tileIndex]) {
+                    currentCampaign.tileShots[tileIndex] = [];
+                }
+                enemyUnits = currentCampaign.enemyTileUnits[tileIndex];
+                shotsFired = currentCampaign.tileShots[tileIndex];
+            } else {
+                enemyUnits = [];
+                shotsFired = [];
+            }
+
+            playMode = 'manual';
+            modeManualBtn.classList.add('active');
+            modeGeneralBtn.classList.remove('active');
+
+            tileModal.classList.remove('hidden');
+            refreshModalUI();
+        }
+
+        function releaseGeneralIfPresent(tileIndex) {
+            const idx = currentCampaign.activeGenerals.indexOf(tileIndex);
+            if (idx !== -1) {
+                currentCampaign.activeGenerals.splice(idx, 1);
+                updateGeneralsHud();
+            }
+        }
+
+        function refreshModalUI() {
+            const tType = currentCampaign.terrain[activeTileIndex];
+            const owner = currentCampaign.owners[activeTileIndex];
+            const isPlayerTile = owner === currentCampaign.playerNation;
+            const canAttackBorder = isPlayerTile || isAdjacentToPlayer(activeTileIndex);
+            const hasGeneralHere = currentCampaign.activeGenerals.includes(activeTileIndex);
+            const freeGenerals = MAX_GENERALS - currentCampaign.activeGenerals.length;
+
+            const genStatusEl = document.getElementById('general-status-text');
+            if (hasGeneralHere) {
+                genStatusEl.textContent = "⭐ Generale in comando (occupato fino a fine guerra)";
+                toggleGeneralBtn.textContent = "Richiama";
+                toggleGeneralBtn.disabled = false;
+            } else {
+                genStatusEl.textContent = `Generale assegnato: Nessuno (${freeGenerals} liberi)`;
+                toggleGeneralBtn.textContent = "Assegna";
+                toggleGeneralBtn.disabled = freeGenerals <= 0;
+            }
 
             const placementControls = document.getElementById('placement-controls');
+            const battleControls = document.getElementById('battle-controls');
             const saveTileBtn = document.getElementById('btn-save-tile');
             const hintEl = document.getElementById('modal-hint');
 
             if (isPlayerTile) {
                 placementControls.classList.remove('hidden');
+                battleControls.classList.add('hidden');
                 saveTileBtn.classList.remove('hidden');
-                hintEl.textContent = "Seleziona un'unità e clicca sulla griglia 8x8 per piazzarla (max 4 unità).";
+                hintEl.textContent = playMode === 'manual'
+                    ? "Modalità Persona: clicca per schierare fino a 4 unità sul tuo territorio."
+                    : "Modalità Generale: assegna o gestisci il Generale sul settore.";
             } else {
                 placementControls.classList.add('hidden');
+                battleControls.classList.toggle('hidden', !canAttackBorder || !(playMode === 'general' || hasGeneralHere));
                 saveTileBtn.classList.add('hidden');
-                hintEl.textContent = owner ? "Territorio nemico! (Prossimo step: attacco tattico)" : "Territorio neutrale libero.";
+                if (!canAttackBorder) {
+                    hintEl.textContent = "⛔ Territorio non confinante: conquista prima una casella adiacente.";
+                } else {
+                    hintEl.textContent = playMode === 'manual'
+                        ? "Modalità Persona: clicca sulle caselle 8x8 per attaccare!"
+                        : "Modalità Generale: usa 'Ordina Attacco al Generale' o spara manualmente.";
+                }
             }
 
-            tileModal.classList.remove('hidden');
-            renderTacticalModal(tType, isPlayerTile);
+            renderTacticalGrid(tType, isPlayerTile, canAttackBorder);
+            if (isPlayerTile) renderRoster(tType);
         }
 
-        function renderTacticalModal(tType, isEditable) {
-            // Griglia 8x8 con lo stesso stile del terreno
+        function renderTacticalGrid(tType, isPlayerTile, canAttackBorder) {
             tacticalGridEl.className = `tactical-grid-8x8 terrain-${tType}`;
             tacticalGridEl.innerHTML = '';
 
-            // Mappa delle celle occupate
-            const occupiedMap = {};
             const roster = UNITS_BY_TERRAIN[tType];
-            tempUnits.forEach(u => {
-                const def = roster.find(r => r.id === u.typeId);
-                u.cells.forEach(c => {
-                    occupiedMap[c] = def ? def.icon : '■';
+
+            if (isPlayerTile) {
+                const occupiedMap = {};
+                tempUnits.forEach(u => {
+                    const def = roster.find(r => r.id === u.typeId);
+                    u.cells.forEach(c => { occupiedMap[c] = def ? def.icon : '■'; });
                 });
-            });
 
-            for (let c = 0; c < 64; c++) {
-                const cell = document.createElement('div');
-                cell.className = `sub-cell ${occupiedMap[c] ? 'occupied' : ''}`;
-                cell.textContent = occupiedMap[c] || '';
-
-                if (isEditable) {
-                    cell.addEventListener('click', () => handlePlaceUnit(c, tType));
+                for (let c = 0; c < 64; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = `sub-cell ${occupiedMap[c] ? 'occupied' : ''}`;
+                    cell.textContent = occupiedMap[c] || '';
+                    if (playMode === 'manual') {
+                        cell.addEventListener('click', () => handlePlaceUnit(c, tType));
+                    }
+                    tacticalGridEl.appendChild(cell);
                 }
-                tacticalGridEl.appendChild(cell);
-            }
-
-            if (isEditable) {
-                unitRosterEl.innerHTML = '';
-                roster.forEach(uDef => {
-                    const placedCount = tempUnits.filter(u => u.typeId === uDef.id).length;
-                    const remaining = uDef.max - placedCount;
-
-                    const btn = document.createElement('button');
-                    btn.className = `unit-btn ${selectedUnitTypeId === uDef.id ? 'active' : ''}`;
-                    btn.disabled = remaining <= 0;
-                    btn.innerHTML = `
-                        <div>${uDef.icon} <strong>${uDef.name}</strong></div>
-                        <div style="font-size:0.7rem; color:#9cb09c;">Dim: ${uDef.size}px • Rimasti: ${remaining}/${uDef.max}</div>
-                    `;
-                    btn.addEventListener('click', () => {
-                        selectedUnitTypeId = uDef.id;
-                        renderTacticalModal(tType, isEditable);
-                    });
-                    unitRosterEl.appendChild(btn);
+            } else {
+                const exposedSet = new Set();
+                enemyUnits.forEach(u => {
+                    getExposedNeighbors(u, shotsFired).forEach(n => exposedSet.add(n));
                 });
+
+                for (let c = 0; c < 64; c++) {
+                    const cell = document.createElement('div');
+                    const wasShot = shotsFired.includes(c);
+                    const hitUnit = enemyUnits.find(u => u.cells.includes(c));
+                    const isHit = wasShot && hitUnit;
+                    const isMiss = wasShot && !hitUnit;
+
+                    cell.className = 'sub-cell';
+                    if (isHit) {
+                        cell.classList.add('hit');
+                        cell.textContent = '💥';
+                    } else if (isMiss) {
+                        cell.classList.add('miss');
+                        cell.textContent = '•';
+                    } else if (exposedSet.has(c)) {
+                        cell.classList.add('exposed-target');
+                    }
+
+                    if (!wasShot && canAttackBorder) {
+                        cell.addEventListener('click', () => performAttackOnCell(c));
+                    }
+                    tacticalGridEl.appendChild(cell);
+                }
             }
+        }
+
+        async function performAttackOnCell(cellIdx) {
+            if (!isAdjacentToPlayer(activeTileIndex)) return;
+            if (shotsFired.includes(cellIdx)) return;
+            shotsFired.push(cellIdx);
+
+            const hitUnit = enemyUnits.find(u => u.cells.includes(cellIdx));
+            if (hitUnit) {
+                hitUnit.hits.push(cellIdx);
+                const sunk = hitUnit.hits.length >= hitUnit.cells.length;
+                if (sunk) {
+                    document.getElementById('modal-hint').textContent = "🎯 Unità nemica abbattuta! Continua l'attacco.";
+                } else {
+                    const exposed = getExposedNeighbors(hitUnit, shotsFired);
+                    document.getElementById('modal-hint').textContent = exposed.length > 0
+                        ? "🔥 Colpito! Colpisci i lati scoperti evidenziati in oro."
+                        : "🔥 Colpito!";
+                }
+            } else {
+                document.getElementById('modal-hint').textContent = "💧 Colpo a vuoto.";
+            }
+
+            const allDestroyed = enemyUnits.length > 0 && enemyUnits.every(u => u.hits.length >= u.cells.length);
+            if (allDestroyed) {
+                currentCampaign.owners[activeTileIndex] = currentCampaign.playerNation;
+                delete currentCampaign.enemyTileUnits[activeTileIndex];
+                delete currentCampaign.tileShots[activeTileIndex];
+                releaseGeneralIfPresent(activeTileIndex);
+                await persistCampaigns();
+                renderWorldMap();
+                alert("🏆 Territorio conquistato! La guerra è finita e l'eventuale Generale è tornato disponibile.");
+                tileModal.classList.add('hidden');
+                return;
+            }
+
+            await persistCampaigns();
+            refreshModalUI();
+        }
+
+        function renderRoster(tType) {
+            const roster = UNITS_BY_TERRAIN[tType];
+            unitRosterEl.innerHTML = '';
+            roster.forEach(uDef => {
+                const placedCount = tempUnits.filter(u => u.typeId === uDef.id).length;
+                const remaining = uDef.max - placedCount;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `unit-btn ${selectedUnitTypeId === uDef.id ? 'active' : ''}`;
+                btn.disabled = remaining <= 0;
+                btn.innerHTML = `
+                    <div>${uDef.icon} <strong>${uDef.name}</strong></div>
+                    <div style="font-size:0.7rem; color:#9cb09c;">Dim: ${uDef.size}px • Rimasti: ${remaining}/${uDef.max}</div>
+                `;
+                btn.addEventListener('click', () => {
+                    selectedUnitTypeId = uDef.id;
+                    renderRoster(tType);
+                });
+                unitRosterEl.appendChild(btn);
+            });
         }
 
         function handlePlaceUnit(startCell, tType) {
@@ -1172,16 +1450,12 @@
                 alert("Hai già posizionato il massimo di 4 unità in questo settore!");
                 return;
             }
-
             const roster = UNITS_BY_TERRAIN[tType];
             const uDef = roster.find(r => r.id === selectedUnitTypeId);
             if (!uDef) return;
 
             const placedCount = tempUnits.filter(u => u.typeId === uDef.id).length;
-            if (placedCount >= uDef.max) {
-                alert(`Hai già usato tutte le unità di tipo: ${uDef.name}`);
-                return;
-            }
+            if (placedCount >= uDef.max) return;
 
             const startX = startCell % 8;
             const startY = Math.floor(startCell / 8);
@@ -1191,33 +1465,93 @@
                 const nx = isHorizontal ? startX + s : startX;
                 const ny = isHorizontal ? startY : startY + s;
                 if (nx >= 8 || ny >= 8) {
-                    alert("L'unità esce dai bordi della griglia 8x8! Ruotala o scegli un'altra casella.");
+                    alert("L'unità esce dai bordi della griglia 8x8!");
                     return;
                 }
                 targetCells.push(ny * 8 + nx);
             }
 
-            // Controlla sovrapposizioni
             const allOccupied = new Set(tempUnits.flatMap(u => u.cells));
             if (targetCells.some(c => allOccupied.has(c))) {
-                alert("C'è già un'unità su quelle caselle!");
+                alert("Casella già occupata!");
                 return;
             }
 
-            tempUnits.push({
-                typeId: uDef.id,
-                cells: targetCells,
-                hits: []
-            });
+            tempUnits.push({ typeId: uDef.id, cells: targetCells, hits: [] });
 
-            // Se questo tipo di unità è finito, passa automaticamente al prossimo disponibile
             if (placedCount + 1 >= uDef.max) {
                 const nextAvailable = roster.find(r => tempUnits.filter(u => u.typeId === r.id).length < r.max);
                 if (nextAvailable) selectedUnitTypeId = nextAvailable.id;
             }
 
-            renderTacticalModal(tType, true);
+            refreshModalUI();
         }
+
+        modeManualBtn.addEventListener('click', () => {
+            playMode = 'manual';
+            modeManualBtn.classList.add('active');
+            modeGeneralBtn.classList.remove('active');
+            refreshModalUI();
+        });
+
+        modeGeneralBtn.addEventListener('click', () => {
+            playMode = 'general';
+            modeGeneralBtn.classList.add('active');
+            modeManualBtn.classList.remove('active');
+            refreshModalUI();
+        });
+
+        toggleGeneralBtn.addEventListener('click', async () => {
+            const idx = currentCampaign.activeGenerals.indexOf(activeTileIndex);
+            if (idx !== -1) {
+                currentCampaign.activeGenerals.splice(idx, 1);
+            } else {
+                if (currentCampaign.activeGenerals.length >= MAX_GENERALS) {
+                    alert("Hai già schierato tutti i 5 Generali!");
+                    return;
+                }
+                currentCampaign.activeGenerals.push(activeTileIndex);
+            }
+            updateGeneralsHud();
+            renderWorldMap();
+            await persistCampaigns();
+            refreshModalUI();
+        });
+
+        generalStrikeBtn.addEventListener('click', async () => {
+            if (!isAdjacentToPlayer(activeTileIndex)) return;
+
+            if (!currentCampaign.activeGenerals.includes(activeTileIndex)) {
+                if (currentCampaign.activeGenerals.length >= MAX_GENERALS) {
+                    alert("Tutti i 5 Generali sono già occupati in altre guerre!");
+                    return;
+                }
+                currentCampaign.activeGenerals.push(activeTileIndex);
+                updateGeneralsHud();
+                renderWorldMap();
+            }
+
+            let targetCell = null;
+            for (const u of enemyUnits) {
+                const exposed = getExposedNeighbors(u, shotsFired);
+                if (exposed.length > 0) {
+                    targetCell = exposed[0];
+                    break;
+                }
+            }
+            if (targetCell === null) {
+                const available = [];
+                for (let c = 0; c < 64; c++) {
+                    if (!shotsFired.includes(c)) available.push(c);
+                }
+                if (available.length > 0) {
+                    targetCell = available[Math.floor(Math.random() * available.length)];
+                }
+            }
+            if (targetCell !== null) {
+                await performAttackOnCell(targetCell);
+            }
+        });
 
         rotateBtn.addEventListener('click', () => {
             isHorizontal = !isHorizontal;
@@ -1226,9 +1560,8 @@
 
         document.getElementById('btn-clear-tile').addEventListener('click', () => {
             tempUnits = [];
-            const tType = currentCampaign.terrain[activeTileIndex];
-            selectedUnitTypeId = UNITS_BY_TERRAIN[tType][0].id;
-            renderTacticalModal(tType, true);
+            selectedUnitTypeId = UNITS_BY_TERRAIN[currentCampaign.terrain[activeTileIndex]][0].id;
+            refreshModalUI();
         });
 
         document.getElementById('btn-save-tile').addEventListener('click', async () => {
