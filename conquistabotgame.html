@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Conquista Bot - BattleTable</title>
+    <link rel="icon" type="image/png" href="battletablelogo.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0e110e;
+            background-image: radial-gradient(circle at center, #1b221b 0%, #090b09 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- CONTENITORI MENU E SETUP --- */
+        .center-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .menu-box {
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 2px solid #3a4a3a;
+            border-radius: 16px;
+            padding: 30px 25px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+        }
+
+        h1 {
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: #e0e0e0;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: #9cb09c;
+            margin: 20px 0 12px;
+            text-transform: uppercase;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 15px 18px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            color: #ffffff;
+            background-color: #2c3e2c;
+            border: 1px solid #4a664a;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #3e573e;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-back {
+            background-color: #1f2421;
+            border-color: #3a423d;
+            font-size: 0.95rem;
+        }
+
+        /* Lista Partite Salvate */
+        .saves-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 240px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .save-card {
+            background: rgba(30, 40, 30, 0.7);
+            border: 1px solid #3a4a3a;
+            border-radius: 10px;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .save-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .save-actions button {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #4a664a;
+            background: #2c3e2c;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-actions button.del-btn {
+            background: #5c2626;
+            border-color: #8a3a3a;
+            margin-left: 5px;
+        }
+
+        /* --- SETUP NUOVA PARTITA --- */
+        .setup-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .setup-field {
+            flex: 1;
+        }
+
+        .setup-field label {
+            display: block;
+            font-size: 0.85rem;
+            color: #b0c4b0;
+            margin-bottom: 5px;
+        }
+
+        .setup-field input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #3a4a3a;
+            background: #141914;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .nations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+            gap: 8px;
+            max-height: 260px;
+            overflow-y: auto;
+            padding: 5px;
+            border: 1px solid #2a362a;
+            border-radius: 10px;
+            background: rgba(15, 20, 15, 0.6);
+        }
+
+        .nation-card {
+            background: #1a211a;
+            border: 2px solid #2e3b2e;
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            transition: 0.15s;
+            position: relative;
+        }
+
+        .nation-card.selected {
+            border-color: #6bc46b;
+            background: #253625;
+        }
+
+        .nation-card.player-choice {
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+        }
+
+        .player-badge {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 0.65rem;
+            background: #ffd700;
+            color: #000;
+            font-weight: bold;
+            padding: 1px 4px;
+            border-radius: 4px;
+        }
+
+        /* --- BANDIERE IN CSS PURO --- */
+        .flag {
+            width: 36px;
+            height: 24px;
+            border-radius: 3px;
+            border: 1px solid rgba(255,255,255,0.25);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .flag-sm { width: 24px; height: 16px; }
+
+        .flag-italia { background: linear-gradient(90deg, #009246 33.3%, #fff 33.3% 66.6%, #ce2b37 66.6%); }
+        .flag-serbia { background: linear-gradient(180deg, #c6363c 33.3%, #0c4076 33.3% 66.6%, #fff 66.6%); }
+        .flag-slovenia { background: linear-gradient(180deg, #fff 33.3%, #005ce6 33.3% 66.6%, #ed1c24 66.6%); }
+        .flag-croazia { background: linear-gradient(180deg, #ff0000 33.3%, #fff 33.3% 66.6%, #171796 66.6%); }
+        .flag-albania {
+            background: #e41e20;
+        }
+        .flag-albania::after {
+            content: ""; position: absolute; inset: 6px 11px;
+            background: #000; clip-path: polygon(50% 0%, 100% 35%, 80% 100%, 20% 100%, 0% 35%);
+        }
+        .flag-grecia {
+            background: repeating-linear-gradient(180deg, #0d5eaf 0 11.1%, #fff 11.1% 22.2%);
+        }
+        .flag-grecia::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 42%; height: 55.5%;
+            background: linear-gradient(90deg, transparent 40%, #fff 40% 60%, transparent 60%),
+                        linear-gradient(180deg, transparent 40%, #fff 40% 60%, transparent 60%), #0d5eaf;
+        }
+        .flag-romania { background: linear-gradient(90deg, #002b7f 33.3%, #fcd116 33.3% 66.6%, #ce1126 66.6%); }
+        .flag-bulgaria { background: linear-gradient(180deg, #fff 33.3%, #00966e 33.3% 66.6%, #d62612 66.6%); }
+        .flag-polonia { background: linear-gradient(180deg, #fff 50%, #dc143c 50%); }
+        .flag-germania { background: linear-gradient(180deg, #000 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
+        .flag-austria { background: linear-gradient(180deg, #ed2939 33.3%, #fff 33.3% 66.6%, #ed2939 66.6%); }
+        .flag-francia { background: linear-gradient(90deg, #002395 33.3%, #fff 33.3% 66.6%, #ed2939 66.6%); }
+        .flag-spagna { background: linear-gradient(180deg, #aa151b 25%, #f1bf00 25% 75%, #aa151b 75%); }
+        .flag-portogallo { background: linear-gradient(90deg, #006600 40%, #ff0000 40%); }
+        .flag-portogallo::after {
+            content: ""; position: absolute; left: 32%; top: 32%; width: 32%; height: 36%;
+            border-radius: 50%; background: #ffcc00;
+        }
+        .flag-russia { background: linear-gradient(180deg, #fff 33.3%, #0039a6 33.3% 66.6%, #d52b1e 66.6%); }
+        .flag-ucraina { background: linear-gradient(180deg, #0057b7 50%, #ffd700 50%); }
+        .flag-svezia {
+            background: linear-gradient(90deg, transparent 30%, #fecc02 30% 45%, transparent 45%),
+                        linear-gradient(180deg, transparent 40%, #fecc02 40% 60%, transparent 60%), #006aa7;
+        }
+        .flag-finlandia {
+            background: linear-gradient(90deg, transparent 28%, #003580 28% 45%, transparent 45%),
+                        linear-gradient(180deg, transparent 38%, #003580 38% 62%, transparent 62%), #fff;
+        }
+        .flag-norvegia {
+            background: linear-gradient(90deg, transparent 31%, #00205b 31% 41%, transparent 41%),
+                        linear-gradient(180deg, transparent 41%, #00205b 41% 59%, transparent 59%),
+                        linear-gradient(90deg, transparent 27%, #fff 27% 45%, transparent 45%),
+                        linear-gradient(180deg, transparent 35%, #fff 35% 65%, transparent 65%), #ba0c2f;
+        }
+        .flag-olanda { background: linear-gradient(180deg, #ae1c28 33.3%, #fff 33.3% 66.6%, #21468b 66.6%); }
+
+        /* --- SCHERMATA DI GIOCO (MAPPA ZOOMABILE) --- */
+        #game-screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            background: #080d12;
+        }
+
+        .top-hud {
+            background: rgba(0, 0, 0, 0.85);
+            border-bottom: 2px solid #3a4a3a;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 20;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hud-left, .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hud-btn {
+            padding: 8px 12px;
+            background: #2c3e2c;
+            border: 1px solid #4a664a;
+            color: white;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover { background: #3e573e; }
+
+        #map-viewport {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            cursor: grab;
+            touch-action: none;
+            background: #060a0e;
+        }
+
+        #map-viewport:active { cursor: grabbing; }
+
+        #world-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: grid;
+            transform-origin: 0 0;
+            border: 2px solid #4a664a;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+        }
+
+        /* PIASTRELLE DELLA MAPPA */
+        .tile {
+            width: 34px;
+            height: 34px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .tile:hover {
+            outline: 2px solid #ffffff;
+            z-index: 5;
+        }
+
+        /* Terreni */
+        .terrain-sea {
+            background-color: #133b5c;
+        }
+
+        /* Terra = Piastrella a strisce */
+        .terrain-land {
+            background-color: #2d4c2b;
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.12) 0px,
+                rgba(255, 255, 255, 0.12) 4px,
+                transparent 4px,
+                transparent 8px
+            );
+        }
+
+        /* Sabbia = Piastrella a pois */
+        .terrain-sand {
+            background-color: #c2a85d;
+            background-image: radial-gradient(rgba(80, 60, 20, 0.45) 1.5px, transparent 1.5px);
+            background-size: 6px 6px;
+        }
+
+        /* Indicatore Proprietario sulla Piastrella */
+        .tile-owner-badge {
+            width: 18px;
+            height: 12px;
+            border-radius: 2px;
+            border: 1px solid #000;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            pointer-events: none;
+        }
+
+        .tile-configured-dot {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4cff4c;
+            border: 1px solid #000;
+        }
+
+        /* Controlli Zoom in basso a destra */
+        .zoom-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 20;
+        }
+
+        .zoom-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid #4a664a;
+            color: white;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* --- POP-UP TATTICO 8x8 --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            z-index: 50;
+        }
+
+        .tactical-modal {
+            background: #121712;
+            border: 2px solid #4a664a;
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.95);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #2e3b2e;
+        }
+
+        .tactical-grid-8x8 {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 2px;
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 1 / 1;
+            margin: 12px auto;
+            padding: 4px;
+            border: 2px solid #557555;
+            border-radius: 6px;
+        }
+
+        .sub-cell {
+            border: 1px solid rgba(255,255,255,0.18);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .sub-cell:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+
+        .sub-cell.occupied {
+            background-color: #e67e22 !important;
+            border-color: #fff;
+            color: #000;
+        }
+
+        /* Selettore Unità */
+        .unit-roster {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .unit-btn {
+            background: #1c241c;
+            border: 1px solid #3a4a3a;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-align: left;
+        }
+
+        .unit-btn.active {
+            border-color: #ffd700;
+            background: #2b382b;
+        }
+
+        .unit-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. SCHERMATA MENU PARTITE -->
+    <div id="menu-screen" class="center-screen">
+        <div class="menu-box">
+            <h1>Conquista Bot</h1>
+            <p style="color:#9cb09c; font-size:0.9rem; margin-bottom:15px;">Gestisci le tue campagne o avviane una nuova</p>
+
+            <button class="btn" id="btn-open-setup">+ Nuova Partita</button>
+
+            <h2>Partite Salvate</h2>
+            <div id="saves-list" class="saves-list">
+                <p style="color:#778877; text-align:center; padding:15px;">Caricamento partite...</p>
+            </div>
+
+            <a href="conquistamenu.html" class="btn btn-back">← Torna Indietro</a>
+        </div>
+    </div>
+
+    <!-- 2. SCHERMATA SETUP NUOVA PARTITA -->
+    <div id="setup-screen" class="center-screen hidden">
+        <div class="menu-box">
+            <h1>Nuova Campagna</h1>
+
+            <div class="setup-row">
+                <div class="setup-field">
+                    <label for="grid-size">Dimensione Griglia (8 - 100)</label>
+                    <input type="number" id="grid-size" min="8" max="100" value="16">
+                </div>
+                <div class="setup-field">
+                    <label for="nation-count">Numero Nazioni (2 - 20)</label>
+                    <input type="number" id="nation-count" min="2" max="20" value="4">
+                </div>
+            </div>
+
+            <p id="setup-instruction" style="font-size:0.85rem; color:#ffd700; margin-bottom:8px;">
+                1. Seleziona 4 nazioni dalla lista, poi clicca sulla TUA nazione per impostarla come Giocatore.
+            </p>
+
+            <div id="nations-grid" class="nations-grid"></div>
+
+            <button class="btn" id="btn-start-campaign" disabled>Inizia Conquista</button>
+            <button class="btn btn-back" id="btn-cancel-setup">Annulla</button>
+        </div>
+    </div>
+
+    <!-- 3. SCHERMATA MAPPA DI GIOCO -->
+    <div id="game-screen" class="hidden">
+        <div class="top-hud">
+            <div class="hud-left">
+                <div id="hud-player-flag" class="flag"></div>
+                <div>
+                    <strong id="hud-player-name">Nazione</strong>
+                    <div id="hud-stats" style="font-size:0.75rem; color:#9cb09c;">Griglia: 16x16</div>
+                </div>
+            </div>
+            <div class="hud-right">
+                <button class="hud-btn" id="btn-save-game">💾 Salva</button>
+                <button class="hud-btn" id="btn-exit-game" style="background:#5c2626; border-color:#8a3a3a;">Esci</button>
+            </div>
+        </div>
+
+        <div id="map-viewport">
+            <div id="world-grid"></div>
+        </div>
+
+        <div class="zoom-controls">
+            <button class="zoom-btn" id="zoom-in">+</button>
+            <button class="zoom-btn" id="zoom-out">−</button>
+        </div>
+    </div>
+
+    <!-- 4. POP-UP ZOOM PIASTRELLA 8x8 -->
+    <div id="tile-modal" class="modal-overlay hidden">
+        <div class="tactical-modal">
+            <div class="modal-header">
+                <div style="text-align:left;">
+                    <strong id="modal-title">Settore (0, 0)</strong>
+                    <div id="modal-terrain-label" style="font-size:0.8rem; color:#9cb09c;">Terreno: Mare</div>
+                </div>
+                <div id="modal-owner-flag" class="flag"></div>
+            </div>
+
+            <p id="modal-hint" style="font-size:0.8rem; color:#ffd700;">
+                Posiziona le 4 unità nella griglia 8x8
+            </p>
+
+            <!-- Griglia 8x8 ingrandita -->
+            <div id="tactical-grid" class="tactical-grid-8x8"></div>
+
+            <!-- Controlli di piazzamento (solo se la piastrella è tua) -->
+            <div id="placement-controls">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+                    <span style="font-size:0.8rem; color:#b0c4b0;">Orientamento:</span>
+                    <button class="hud-btn" id="btn-rotate-unit" style="padding:5px 10px;">🔄 Orizzontale</button>
+                    <button class="hud-btn" id="btn-clear-tile" style="padding:5px 10px; background:#5c2626;">Svuota</button>
+                </div>
+
+                <div id="unit-roster" class="unit-roster"></div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn" id="btn-save-tile" style="margin-top:0;">Conferma Settore</button>
+                <button class="btn btn-back" id="btn-close-modal" style="margin-top:0;">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase + Logica di Gioco -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJBUhlPV8HlAC5vKTetVe1CKT3_ypOiQA",
+            authDomain: "prismlikesistem.firebaseapp.com",
+            projectId: "prismlikesistem",
+            storageBucket: "prismlikesistem.firebasestorage.app",
+            messagingSenderId: "670902515722",
+            appId: "1:670902515722:web:51770844204bca190107f3",
+            measurementId: "G-495SC7NW1F"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- ELENCO DELLE 20 NAZIONI ---
+        const NATIONS = [
+            { id: 'italia', name: 'Italia' },
+            { id: 'serbia', name: 'Serbia' },
+            { id: 'slovenia', name: 'Slovenia' },
+            { id: 'croazia', name: 'Croazia' },
+            { id: 'albania', name: 'Albania' },
+            { id: 'grecia', name: 'Grecia' },
+            { id: 'romania', name: 'Romania' },
+            { id: 'bulgaria', name: 'Bulgaria' },
+            { id: 'polonia', name: 'Polonia' },
+            { id: 'germania', name: 'Germania' },
+            { id: 'austria', name: 'Austria' },
+            { id: 'francia', name: 'Francia' },
+            { id: 'spagna', name: 'Spagna' },
+            { id: 'portogallo', name: 'Portogallo' },
+            { id: 'russia', name: 'Russia' },
+            { id: 'ucraina', name: 'Ucraina' },
+            { id: 'svezia', name: 'Svezia' },
+            { id: 'finlandia', name: 'Finlandia' },
+            { id: 'norvegia', name: 'Norvegia' },
+            { id: 'olanda', name: 'Olanda' }
+        ];
+
+        // --- DEFINIZIONE UNITÀ PER TERRENO ---
+        const UNITS_BY_TERRAIN = {
+            sea: [
+                { id: 'ship1', name: 'Nave da 1', size: 1, max: 2, icon: '🚤' },
+                { id: 'ship2', name: 'Nave da 2', size: 2, max: 1, icon: '⛴️' },
+                { id: 'ship3', name: 'Nave da 3', size: 3, max: 1, icon: '🚢' }
+            ],
+            land: [
+                { id: 'soldiers', name: 'Gruppo Soldati', size: 1, max: 2, icon: '🪖' },
+                { id: 'tank', name: 'Carro Armato', size: 2, max: 1, icon: '🚜' },
+                { id: 'jeep', name: 'Jeep Mitragliatrice', size: 2, max: 1, icon: '🚙' }
+            ],
+            sand: [
+                { id: 'soldiers', name: 'Gruppo Soldati', size: 1, max: 2, icon: '🪖' },
+                { id: 'tank', name: 'Carro Armato', size: 2, max: 1, icon: '🚜' },
+                { id: 'jeep', name: 'Jeep Mitragliatrice', size: 2, max: 1, icon: '🚙' }
+            ]
+        };
+
+        // --- STATO GLOBALE ---
+        let currentUser = null;
+        let savedCampaigns = [];
+        let currentCampaign = null;
+
+        // Variabili Setup
+        let selectedNations = [];
+        let playerNation = null;
+
+        // Variabili Pan & Zoom
+        let scale = 1;
+        let panX = 40;
+        let panY = 40;
+        let isDragging = false;
+        let hasDragged = false;
+        let startDragX = 0;
+        let startDragY = 0;
+
+        // Variabili Pop-up 8x8
+        let activeTileIndex = null;
+        let tempUnits = []; // [{ typeId, cells: [0..63], hits: [] }]
+        let selectedUnitTypeId = null;
+        let isHorizontal = true;
+
+        // --- INIZIALIZZAZIONE FIREBASE / SALVATAGGI ---
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            await loadCampaigns();
+        });
+
+        async function loadCampaigns() {
+            const listEl = document.getElementById('saves-list');
+            savedCampaigns = [];
+
+            if (currentUser) {
+                try {
+                    const snap = await getDoc(doc(db, "users", currentUser.uid));
+                    if (snap.exists() && snap.data().botCampaigns) {
+                        savedCampaigns = snap.data().botCampaigns;
+                    }
+                } catch (e) {
+                    console.warn("Errore caricamento cloud, uso locale:", e);
+                }
+            }
+
+            if (savedCampaigns.length === 0) {
+                const local = localStorage.getItem('bt_bot_campaigns');
+                if (local) savedCampaigns = JSON.parse(local);
+            }
+
+            renderSavesList();
+        }
+
+        async function persistCampaigns() {
+            localStorage.setItem('bt_bot_campaigns', JSON.stringify(savedCampaigns));
+            if (currentUser) {
+                try {
+                    await updateDoc(doc(db, "users", currentUser.uid), {
+                        botCampaigns: savedCampaigns
+                    });
+                } catch (e) {
+                    console.warn("Salvataggio cloud non riuscito (salvato in locale):", e);
+                }
+            }
+        }
+
+        function renderSavesList() {
+            const listEl = document.getElementById('saves-list');
+            if (savedCampaigns.length === 0) {
+                listEl.innerHTML = `<p style="color:#778877; text-align:center; padding:15px;">Nessuna partita salvata. Crea una nuova campagna!</p>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            savedCampaigns.forEach((camp, idx) => {
+                const nationObj = NATIONS.find(n => n.id === camp.playerNation) || NATIONS[0];
+                const card = document.createElement('div');
+                card.className = 'save-card';
+                card.innerHTML = `
+                    <div class="save-info">
+                        <div class="flag flag-${nationObj.id}"></div>
+                        <div>
+                            <strong>${nationObj.name} (${camp.size}x${camp.size})</strong>
+                            <div style="font-size:0.75rem; color:#9cb09c;">${camp.nations.length} Nazioni • ${camp.date}</div>
+                        </div>
+                    </div>
+                    <div class="save-actions">
+                        <button data-play="${idx}">Gioca</button>
+                        <button class="del-btn" data-del="${idx}">✕</button>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+
+            listEl.querySelectorAll('[data-play]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentCampaign = savedCampaigns[Number(btn.dataset.play)];
+                    openGameScreen();
+                });
+            });
+
+            listEl.querySelectorAll('[data-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    savedCampaigns.splice(Number(btn.dataset.del), 1);
+                    await persistCampaigns();
+                    renderSavesList();
+                });
+            });
+        }
+
+        // --- LOGICA SETUP NUOVA PARTITA ---
+        const menuScreen = document.getElementById('menu-screen');
+        const setupScreen = document.getElementById('setup-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const nationCountInput = document.getElementById('nation-count');
+        const gridSizeInput = document.getElementById('grid-size');
+        const nationsGridEl = document.getElementById('nations-grid');
+        const startCampaignBtn = document.getElementById('btn-start-campaign');
+        const setupInstruction = document.getElementById('setup-instruction');
+
+        document.getElementById('btn-open-setup').addEventListener('click', () => {
+            selectedNations = [];
+            playerNation = null;
+            menuScreen.classList.add('hidden');
+            setupScreen.classList.remove('hidden');
+            renderNationsSetup();
+        });
+
+        document.getElementById('btn-cancel-setup').addEventListener('click', () => {
+            setupScreen.classList.add('hidden');
+            menuScreen.classList.remove('hidden');
+        });
+
+        nationCountInput.addEventListener('change', () => {
+            let val = Math.max(2, Math.min(20, Number(nationCountInput.value) || 2));
+            nationCountInput.value = val;
+            if (selectedNations.length > val) {
+                selectedNations = selectedNations.slice(0, val);
+                if (!selectedNations.includes(playerNation)) playerNation = selectedNations[0] || null;
+            }
+            renderNationsSetup();
+        });
+
+        function renderNationsSetup() {
+            const targetCount = Math.max(2, Math.min(20, Number(nationCountInput.value) || 4));
+            nationsGridEl.innerHTML = '';
+
+            NATIONS.forEach(nat => {
+                const isSelected = selectedNations.includes(nat.id);
+                const isPlayer = playerNation === nat.id;
+
+                const card = document.createElement('div');
+                card.className = `nation-card ${isSelected ? 'selected' : ''} ${isPlayer ? 'player-choice' : ''}`;
+                card.innerHTML = `
+                    ${isPlayer ? '<span class="player-badge">TU</span>' : ''}
+                    <div class="flag flag-${nat.id}"></div>
+                    <span>${nat.name}</span>
+                `;
+
+                card.addEventListener('click', () => {
+                    if (!isSelected) {
+                        if (selectedNations.length < targetCount) {
+                            selectedNations.push(nat.id);
+                            if (!playerNation) playerNation = nat.id;
+                        }
+                    } else {
+                        // Se è già selezionata ma non è ancora quella del giocatore, la imposta come giocatore;
+                        // se è già quella del giocatore, la deseleziona
+                        if (playerNation !== nat.id) {
+                            playerNation = nat.id;
+                        } else {
+                            selectedNations = selectedNations.filter(id => id !== nat.id);
+                            playerNation = selectedNations[0] || null;
+                        }
+                    }
+                    renderNationsSetup();
+                });
+
+                nationsGridEl.appendChild(card);
+            });
+
+            const ready = selectedNations.length === targetCount && playerNation !== null;
+            startCampaignBtn.disabled = !ready;
+
+            if (selectedNations.length < targetCount) {
+                setupInstruction.textContent = `Seleziona ancora ${targetCount - selectedNations.length} nazioni (clicca su una selezionata per sceglierla come TUA).`;
+            } else {
+                const pName = NATIONS.find(n => n.id === playerNation)?.name || '';
+                setupInstruction.textContent = `Pronto! Giocherai con: ${pName}. (Clicca su un'altra nazione selezionata per cambiarla)`;
+            }
+        }
+
+        // Generazione della Mappa con Isole/Penisole (Terra a strisce, Sabbia a pois, Mare)
+        startCampaignBtn.addEventListener('click', async () => {
+            const size = Math.max(8, Math.min(100, Number(gridSizeInput.value) || 16));
+            const totalTiles = size * size;
+
+            // 1. Generiamo semi di isole/penisole proporzionali alla mappa
+            const numIslands = Math.max(2, Math.floor(size / 4));
+            const seeds = [];
+            for (let i = 0; i < numIslands; i++) {
+                seeds.push({
+                    x: Math.floor(Math.random() * size),
+                    y: Math.floor(Math.random() * size),
+                    radius: Math.max(2, Math.floor(size / 7) + Math.floor(Math.random() * 3))
+                });
+            }
+
+            // 2. Calcoliamo il terreno di ogni piastrella: 'sea', 'sand', 'land'
+            const terrain = new Array(totalTiles).fill('sea');
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    let maxInfluence = 0;
+                    for (const s of seeds) {
+                        const dist = Math.hypot(x - s.x, y - s.y);
+                        const noise = (Math.sin(x * 0.7) + Math.cos(y * 0.7)) * 0.8;
+                        const val = s.radius - (dist + noise);
+                        if (val > maxInfluence) maxInfluence = val;
+                    }
+                    const idx = y * size + x;
+                    if (maxInfluence > 1.2) {
+                        terrain[idx] = 'land'; // Terra interna (a strisce)
+                    } else if (maxInfluence > 0) {
+                        terrain[idx] = 'sand'; // Costa/Spiaggia (a pois)
+                    }
+                }
+            }
+
+            // 3. Assegniamo 1 piastrella base iniziale a ciascuna nazione
+            const owners = new Array(totalTiles).fill(null);
+            const usedIndices = new Set();
+
+            selectedNations.forEach(natId => {
+                let idx;
+                let attempts = 0;
+                do {
+                    idx = Math.floor(Math.random() * totalTiles);
+                    attempts++;
+                } while (usedIndices.has(idx) && attempts < 500);
+                usedIndices.add(idx);
+                owners[idx] = natId;
+            });
+
+            currentCampaign = {
+                id: 'camp_' + Date.now(),
+                date: new Date().toLocaleDateString('it-IT'),
+                size: size,
+                nations: [...selectedNations],
+                playerNation: playerNation,
+                terrain: terrain,
+                owners: owners,
+                tileUnits: {} // chiavi = indice piastrella, valore = array di unità posizionate
+            };
+
+            savedCampaigns.unshift(currentCampaign);
+            await persistCampaigns();
+
+            setupScreen.classList.add('hidden');
+            openGameScreen();
+        });
+
+        // --- SCHERMATA DI GIOCO & MAPPA PAN/ZOOM ---
+        const worldGrid = document.getElementById('world-grid');
+        const mapViewport = document.getElementById('map-viewport');
+
+        function openGameScreen() {
+            menuScreen.classList.add('hidden');
+            setupScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            const pNat = NATIONS.find(n => n.id === currentCampaign.playerNation);
+            document.getElementById('hud-player-flag').className = `flag flag-${pNat.id}`;
+            document.getElementById('hud-player-name').textContent = pNat.name;
+            document.getElementById('hud-stats').textContent = `Mappa ${currentCampaign.size}x${currentCampaign.size} • ${currentCampaign.nations.length} Nazioni`;
+
+            scale = currentCampaign.size > 40 ? 0.6 : 1;
+            panX = 30;
+            panY = 30;
+            updateTransform();
+            renderWorldMap();
+        }
+
+        function renderWorldMap() {
+            const size = currentCampaign.size;
+            worldGrid.style.gridTemplateColumns = `repeat(${size}, 34px)`;
+            worldGrid.innerHTML = '';
+
+            const fragment = document.createDocumentFragment();
+
+            for (let i = 0; i < size * size; i++) {
+                const tile = document.createElement('div');
+                const tType = currentCampaign.terrain[i];
+                const owner = currentCampaign.owners[i];
+                const hasUnits = currentCampaign.tileUnits[i] && currentCampaign.tileUnits[i].length > 0;
+
+                tile.className = `tile terrain-${tType}`;
+                tile.dataset.index = i;
+
+                if (owner) {
+                    const badge = document.createElement('div');
+                    badge.className = `tile-owner-badge flag-${owner}`;
+                    tile.appendChild(badge);
+                }
+
+                if (hasUnits) {
+                    const dot = document.createElement('div');
+                    dot.className = 'tile-configured-dot';
+                    tile.appendChild(dot);
+                }
+
+                tile.addEventListener('click', () => {
+                    if (!hasDragged) openTileModal(i);
+                });
+
+                fragment.appendChild(tile);
+            }
+
+            worldGrid.appendChild(fragment);
+        }
+
+        function updateTransform() {
+            worldGrid.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+        }
+
+        // Trascinamento (Mouse e Touch)
+        mapViewport.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            hasDragged = false;
+            startDragX = e.clientX - panX;
+            startDragY = e.clientY - panY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - startDragX;
+            const dy = e.clientY - startDragY;
+            if (Math.hypot(dx - panX, dy - panY) > 5) {
+                hasDragged = true;
+            }
+            panX = dx;
+            panY = dy;
+            updateTransform();
+        });
+
+        window.addEventListener('pointerup', () => {
+            isDragging = false;
+        });
+
+        // Zoom con rotellina e tasti
+        mapViewport.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.15 : 0.85;
+            scale = Math.max(0.25, Math.min(3, scale * factor));
+            updateTransform();
+        }, { passive: false });
+
+        document.getElementById('zoom-in').addEventListener('click', () => {
+            scale = Math.min(3, scale * 1.25);
+            updateTransform();
+        });
+
+        document.getElementById('zoom-out').addEventListener('click', () => {
+            scale = Math.max(0.25, scale * 0.8);
+            updateTransform();
+        });
+
+        document.getElementById('btn-save-game').addEventListener('click', async () => {
+            await persistCampaigns();
+            alert('Campagna salvata con successo!');
+        });
+
+        document.getElementById('btn-exit-game').addEventListener('click', () => {
+            gameScreen.classList.add('hidden');
+            menuScreen.classList.remove('hidden');
+            renderSavesList();
+        });
+
+        // --- POP-UP TATTICO 8x8 ---
+        const tileModal = document.getElementById('tile-modal');
+        const tacticalGridEl = document.getElementById('tactical-grid');
+        const unitRosterEl = document.getElementById('unit-roster');
+        const rotateBtn = document.getElementById('btn-rotate-unit');
+
+        function openTileModal(tileIndex) {
+            activeTileIndex = tileIndex;
+            const size = currentCampaign.size;
+            const x = tileIndex % size;
+            const y = Math.floor(tileIndex / size);
+            const tType = currentCampaign.terrain[tileIndex];
+            const owner = currentCampaign.owners[tileIndex];
+            const isPlayerTile = owner === currentCampaign.playerNation;
+
+            const terrainNames = { sea: 'Mare', land: 'Terra (Strisce)', sand: 'Sabbia (Pois)' };
+            document.getElementById('modal-title').textContent = `Settore (${x + 1}, ${y + 1})`;
+            document.getElementById('modal-terrain-label').textContent = `Terreno: ${terrainNames[tType]}`;
+
+            const ownerFlagEl = document.getElementById('modal-owner-flag');
+            ownerFlagEl.className = owner ? `flag flag-${owner}` : 'hidden';
+
+            // Clona eventuali unità già piazzate in questa piastrella
+            tempUnits = JSON.parse(JSON.stringify(currentCampaign.tileUnits[tileIndex] || []));
+            const availableTypes = UNITS_BY_TERRAIN[tType];
+            selectedUnitTypeId = availableTypes[0].id;
+
+            const placementControls = document.getElementById('placement-controls');
+            const saveTileBtn = document.getElementById('btn-save-tile');
+            const hintEl = document.getElementById('modal-hint');
+
+            if (isPlayerTile) {
+                placementControls.classList.remove('hidden');
+                saveTileBtn.classList.remove('hidden');
+                hintEl.textContent = "Seleziona un'unità e clicca sulla griglia 8x8 per piazzarla (max 4 unità).";
+            } else {
+                placementControls.classList.add('hidden');
+                saveTileBtn.classList.add('hidden');
+                hintEl.textContent = owner ? "Territorio nemico! (Prossimo step: attacco tattico)" : "Territorio neutrale libero.";
+            }
+
+            tileModal.classList.remove('hidden');
+            renderTacticalModal(tType, isPlayerTile);
+        }
+
+        function renderTacticalModal(tType, isEditable) {
+            // Griglia 8x8 con lo stesso stile del terreno
+            tacticalGridEl.className = `tactical-grid-8x8 terrain-${tType}`;
+            tacticalGridEl.innerHTML = '';
+
+            // Mappa delle celle occupate
+            const occupiedMap = {};
+            const roster = UNITS_BY_TERRAIN[tType];
+            tempUnits.forEach(u => {
+                const def = roster.find(r => r.id === u.typeId);
+                u.cells.forEach(c => {
+                    occupiedMap[c] = def ? def.icon : '■';
+                });
+            });
+
+            for (let c = 0; c < 64; c++) {
+                const cell = document.createElement('div');
+                cell.className = `sub-cell ${occupiedMap[c] ? 'occupied' : ''}`;
+                cell.textContent = occupiedMap[c] || '';
+
+                if (isEditable) {
+                    cell.addEventListener('click', () => handlePlaceUnit(c, tType));
+                }
+                tacticalGridEl.appendChild(cell);
+            }
+
+            if (isEditable) {
+                unitRosterEl.innerHTML = '';
+                roster.forEach(uDef => {
+                    const placedCount = tempUnits.filter(u => u.typeId === uDef.id).length;
+                    const remaining = uDef.max - placedCount;
+
+                    const btn = document.createElement('button');
+                    btn.className = `unit-btn ${selectedUnitTypeId === uDef.id ? 'active' : ''}`;
+                    btn.disabled = remaining <= 0;
+                    btn.innerHTML = `
+                        <div>${uDef.icon} <strong>${uDef.name}</strong></div>
+                        <div style="font-size:0.7rem; color:#9cb09c;">Dim: ${uDef.size}px • Rimasti: ${remaining}/${uDef.max}</div>
+                    `;
+                    btn.addEventListener('click', () => {
+                        selectedUnitTypeId = uDef.id;
+                        renderTacticalModal(tType, isEditable);
+                    });
+                    unitRosterEl.appendChild(btn);
+                });
+            }
+        }
+
+        function handlePlaceUnit(startCell, tType) {
+            if (tempUnits.length >= 4) {
+                alert("Hai già posizionato il massimo di 4 unità in questo settore!");
+                return;
+            }
+
+            const roster = UNITS_BY_TERRAIN[tType];
+            const uDef = roster.find(r => r.id === selectedUnitTypeId);
+            if (!uDef) return;
+
+            const placedCount = tempUnits.filter(u => u.typeId === uDef.id).length;
+            if (placedCount >= uDef.max) {
+                alert(`Hai già usato tutte le unità di tipo: ${uDef.name}`);
+                return;
+            }
+
+            const startX = startCell % 8;
+            const startY = Math.floor(startCell / 8);
+            const targetCells = [];
+
+            for (let s = 0; s < uDef.size; s++) {
+                const nx = isHorizontal ? startX + s : startX;
+                const ny = isHorizontal ? startY : startY + s;
+                if (nx >= 8 || ny >= 8) {
+                    alert("L'unità esce dai bordi della griglia 8x8! Ruotala o scegli un'altra casella.");
+                    return;
+                }
+                targetCells.push(ny * 8 + nx);
+            }
+
+            // Controlla sovrapposizioni
+            const allOccupied = new Set(tempUnits.flatMap(u => u.cells));
+            if (targetCells.some(c => allOccupied.has(c))) {
+                alert("C'è già un'unità su quelle caselle!");
+                return;
+            }
+
+            tempUnits.push({
+                typeId: uDef.id,
+                cells: targetCells,
+                hits: []
+            });
+
+            // Se questo tipo di unità è finito, passa automaticamente al prossimo disponibile
+            if (placedCount + 1 >= uDef.max) {
+                const nextAvailable = roster.find(r => tempUnits.filter(u => u.typeId === r.id).length < r.max);
+                if (nextAvailable) selectedUnitTypeId = nextAvailable.id;
+            }
+
+            renderTacticalModal(tType, true);
+        }
+
+        rotateBtn.addEventListener('click', () => {
+            isHorizontal = !isHorizontal;
+            rotateBtn.textContent = isHorizontal ? '🔄 Orizzontale' : '🔄 Verticale';
+        });
+
+        document.getElementById('btn-clear-tile').addEventListener('click', () => {
+            tempUnits = [];
+            const tType = currentCampaign.terrain[activeTileIndex];
+            selectedUnitTypeId = UNITS_BY_TERRAIN[tType][0].id;
+            renderTacticalModal(tType, true);
+        });
+
+        document.getElementById('btn-save-tile').addEventListener('click', async () => {
+            currentCampaign.tileUnits[activeTileIndex] = tempUnits;
+            await persistCampaigns();
+            tileModal.classList.add('hidden');
+            renderWorldMap();
+        });
+
+        document.getElementById('btn-close-modal').addEventListener('click', () => {
+            tileModal.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
