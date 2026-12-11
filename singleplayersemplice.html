@@ -282,7 +282,7 @@
         }
         .flag-olanda { background: linear-gradient(180deg, #ae1c28 33.3%, #fff 33.3% 66.6%, #21468b 66.6%); }
 
-        /* --- SCHERMATA DI GIOCO A TUTTO SCHERMO --- */
+        /* --- SCHERMATA DI GIOCO A TUTTO SCHERMO CON DUE GRIGLIE --- */
         #game-screen {
             position: fixed;
             inset: 0;
@@ -313,11 +313,6 @@
             font-weight: bold;
         }
 
-        .board-switch {
-            display: flex;
-            gap: 6px;
-        }
-
         .small-btn {
             padding: 6px 10px;
             border-radius: 6px;
@@ -329,10 +324,7 @@
             cursor: pointer;
         }
 
-        .small-btn.active {
-            border-color: #ffd700;
-            background: #334833;
-        }
+        .small-btn:hover { background: #334833; }
 
         .status-strip {
             background: rgba(12, 18, 12, 0.9);
@@ -361,24 +353,51 @@
 
         #fullscreen-viewport:active { cursor: grabbing; }
 
-        #board-grid {
+        #dual-stage {
             position: absolute;
             top: 0;
             left: 0;
-            display: grid;
+            display: flex;
+            align-items: flex-start;
+            gap: 32px;
             will-change: transform;
+        }
+
+        .board-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: rgba(10, 14, 10, 0.75);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #2d3a2d;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+        }
+
+        .board-label {
+            font-size: 0.82rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #b7cbb7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .board-grid {
+            display: grid;
             border: 2px solid #456045;
-            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.9);
         }
 
         .cell {
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             border: 1px solid rgba(255, 255, 255, 0.12);
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: bold;
             cursor: pointer;
         }
@@ -464,7 +483,7 @@
     <div id="menu-screen" class="center-screen">
         <div class="menu-box">
             <h1>Match Semplice</h1>
-            <p style="color:#96a896; font-size:0.88rem; margin-bottom:12px;">Singleplayer contro il Bot — Schiera e mira direttamente sulla griglia</p>
+            <p style="color:#96a896; font-size:0.88rem; margin-bottom:12px;">Singleplayer contro il Bot — Griglia tua a sinistra, griglia Bot a destra</p>
 
             <button class="btn" id="btn-new-match">+ Nuova Partita</button>
 
@@ -508,7 +527,7 @@
         </div>
     </div>
 
-    <!-- 3. GIOCO A TUTTO SCHERMO -->
+    <!-- 3. GIOCO A TUTTO SCHERMO CON DUE GRIGLIE -->
     <div id="game-screen" class="hidden">
         <div class="top-bar">
             <div class="match-vs">
@@ -519,21 +538,38 @@
                 <span id="hud-bot-name">Bot</span>
             </div>
 
-            <div class="board-switch">
-                <button type="button" class="small-btn active" id="btn-view-enemy">🎯 Griglia Bot (Mira)</button>
-                <button type="button" class="small-btn" id="btn-view-mine">🛡️ Tua Griglia</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="small-btn" id="btn-center-view">🎯 Centra Griglie</button>
                 <button type="button" class="small-btn" id="btn-save-match">💾 Salva</button>
                 <button type="button" class="small-btn" id="btn-exit-match" style="background:#572323; border-color:#823535;">Esci</button>
             </div>
         </div>
 
         <div class="status-strip">
-            <span id="phase-text">Fase: Posiziona le tue unità sulla Tua Griglia</span>
+            <span id="phase-text">Fase: Posiziona le tue unità sulla griglia a sinistra</span>
             <span id="scale-info">Scala unità: base (8x8)</span>
         </div>
 
         <div id="fullscreen-viewport">
-            <div id="board-grid"></div>
+            <div id="dual-stage">
+                <!-- GRIGLIA SINISTRA: TUA -->
+                <div class="board-panel">
+                    <div class="board-label">
+                        <span>🛡️ Tua Griglia (Sinistra)</span>
+                        <span id="my-hits-counter" style="color:#e08a8a;">Colpito: 0</span>
+                    </div>
+                    <div id="left-board-grid" class="board-grid"></div>
+                </div>
+
+                <!-- GRIGLIA DESTRA: BOT -->
+                <div class="board-panel">
+                    <div class="board-label">
+                        <span>🎯 Griglia Bot (Destra)</span>
+                        <span id="enemy-hits-counter" style="color:#9ad69a;">Tuoi colpi: 0</span>
+                    </div>
+                    <div id="right-board-grid" class="board-grid"></div>
+                </div>
+            </div>
         </div>
 
         <div class="bottom-dock" id="placement-dock">
@@ -611,14 +647,12 @@
         let pickedPlayer = null;
         let pickedBot = null;
 
-        // Vista corrente: 'mine' (schieramento) oppure 'enemy' (mira)
-        let activeBoard = 'mine';
         let selectedUnitId = null;
         let isHoriz = true;
         let isBattleStarted = false;
         let isGameOver = false;
 
-        // Trascinamento controllato (anti-perdita mappa)
+        // Trascinamento guidato sullo stage con le due griglie
         let panX = 16;
         let panY = 16;
         let dragging = false;
@@ -691,6 +725,7 @@
             list.querySelectorAll('[data-load]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     activeMatch = savedMatches[Number(btn.dataset.load)];
+                    if (!activeMatch.botHuntQueue) activeMatch.botHuntQueue = [];
                     startUIForMatch();
                 });
             });
@@ -761,7 +796,6 @@
             pickInfoEl.textContent = `Tua nazione: ${pName || '—'} | Nazione Bot: ${bName || '—'}`;
         }
 
-        // Ogni 5 pixel/caselle aggiunti oltre la base 8 aggiunge +1 unità per tipo
         function getRosterForSize(terrain, size) {
             const extraSteps = Math.max(0, Math.floor((size - 8) / 5));
             return UNIT_TEMPLATES[terrain].map(u => ({
@@ -817,8 +851,9 @@
                 botNation: pickedBot,
                 myUnits: [],
                 botUnits: randomFleet(terrain, size),
-                myShots: [], // colpi sparati da te sul bot
-                botShots: [], // colpi sparati dal bot su di te
+                myShots: [],
+                botShots: [],
+                botHuntQueue: [],
                 battleStarted: false,
                 gameOver: false
             };
@@ -832,9 +867,9 @@
 
         // --- GIOCO ---
         const viewport = document.getElementById('fullscreen-viewport');
-        const boardGrid = document.getElementById('board-grid');
-        const viewEnemyBtn = document.getElementById('btn-view-enemy');
-        const viewMineBtn = document.getElementById('btn-view-mine');
+        const dualStage = document.getElementById('dual-stage');
+        const leftBoardGrid = document.getElementById('left-board-grid');
+        const rightBoardGrid = document.getElementById('right-board-grid');
         const startFireBtn = document.getElementById('btn-start-fire');
         const placementDock = document.getElementById('placement-dock');
 
@@ -853,7 +888,6 @@
 
             isBattleStarted = Boolean(activeMatch.battleStarted);
             isGameOver = Boolean(activeMatch.gameOver);
-            activeBoard = isBattleStarted ? 'enemy' : 'mine';
 
             const roster = getRosterForSize(activeMatch.terrain, activeMatch.size);
             selectedUnitId = roster[0].id;
@@ -864,8 +898,8 @@
 
             panX = 16;
             panY = 16;
-            clampAndApplyPan();
             refreshGameUI();
+            clampAndApplyPan();
         }
 
         function requiredUnitsTotal() {
@@ -874,26 +908,32 @@
         }
 
         function refreshGameUI() {
-            viewMineBtn.classList.toggle('active', activeBoard === 'mine');
-            viewEnemyBtn.classList.toggle('active', activeBoard === 'enemy');
-
             const totalReq = requiredUnitsTotal();
             startFireBtn.disabled = activeMatch.myUnits.length < totalReq || isBattleStarted;
             placementDock.classList.toggle('hidden', isBattleStarted || isGameOver);
+
+            const myHitsCount = activeMatch.botShots.filter(idx =>
+                activeMatch.myUnits.some(u => u.cells.includes(idx))
+            ).length;
+            const enemyHitsCount = activeMatch.myShots.filter(idx =>
+                activeMatch.botUnits.some(u => u.cells.includes(idx))
+            ).length;
+
+            document.getElementById('my-hits-counter').textContent = `Colpito: ${myHitsCount}`;
+            document.getElementById('enemy-hits-counter').textContent = `Tuoi colpi: ${enemyHitsCount}`;
 
             const phaseEl = document.getElementById('phase-text');
             if (isGameOver) {
                 phaseEl.textContent = "Partita conclusa.";
             } else if (!isBattleStarted) {
-                phaseEl.textContent = `Schieramento: ${activeMatch.myUnits.length}/${totalReq} unità piazzate sulla Tua Griglia`;
-            } else if (activeBoard === 'enemy') {
-                phaseEl.textContent = "Battaglia in corso: clicca su una casella della Griglia Bot per mirare!";
+                phaseEl.textContent = `Schieramento: ${activeMatch.myUnits.length}/${totalReq} unità piazzate sulla griglia a sinistra`;
             } else {
-                phaseEl.textContent = "Tua Griglia: osserva le tue unità e i colpi del Bot.";
+                phaseEl.textContent = "Battaglia in corso: clicca sulla griglia del Bot a destra per colpire; il Bot cerca le tue unità a sinistra.";
             }
 
             renderChips();
-            renderBoard();
+            renderLeftBoard();
+            renderRightBoard();
             clampAndApplyPan();
         }
 
@@ -918,74 +958,83 @@
             });
         }
 
-        function renderBoard() {
+        function renderLeftBoard() {
             const size = activeMatch.size;
-            const cellPx = 38;
-            boardGrid.style.gridTemplateColumns = `repeat(${size}, ${cellPx}px)`;
-            boardGrid.innerHTML = '';
+            const cellPx = 34;
+            leftBoardGrid.style.gridTemplateColumns = `repeat(${size}, ${cellPx}px)`;
+            leftBoardGrid.innerHTML = '';
 
             const frag = document.createDocumentFragment();
             const roster = getRosterForSize(activeMatch.terrain, size);
 
-            if (activeBoard === 'mine') {
-                const unitCellIcon = {};
-                activeMatch.myUnits.forEach(u => {
-                    const def = roster.find(r => r.id === u.typeId);
-                    u.cells.forEach(c => { unitCellIcon[c] = def ? def.icon : '■'; });
-                });
+            const unitCellIcon = {};
+            activeMatch.myUnits.forEach(u => {
+                const def = roster.find(r => r.id === u.typeId);
+                u.cells.forEach(c => { unitCellIcon[c] = def ? def.icon : '■'; });
+            });
 
-                for (let i = 0; i < size * size; i++) {
-                    const cell = document.createElement('div');
-                    const isShot = activeMatch.botShots.includes(i);
-                    const isHit = isShot && Boolean(unitCellIcon[i]);
-                    const isMiss = isShot && !unitCellIcon[i];
+            for (let i = 0; i < size * size; i++) {
+                const cell = document.createElement('div');
+                const isShot = activeMatch.botShots.includes(i);
+                const isHit = isShot && Boolean(unitCellIcon[i]);
+                const isMiss = isShot && !unitCellIcon[i];
 
-                    cell.className = `cell t-${activeMatch.terrain}`;
-                    if (isHit) {
-                        cell.classList.add('hit');
-                        cell.textContent = '💥';
-                    } else if (isMiss) {
-                        cell.classList.add('miss');
-                        cell.textContent = '•';
-                    } else if (unitCellIcon[i]) {
-                        cell.classList.add('my-unit');
-                        cell.textContent = unitCellIcon[i];
-                    }
-
-                    if (!isBattleStarted && !isGameOver) {
-                        cell.addEventListener('click', () => {
-                            if (!moved) placePlayerUnitAt(i);
-                        });
-                    }
-                    frag.appendChild(cell);
+                cell.className = `cell t-${activeMatch.terrain}`;
+                if (isHit) {
+                    cell.classList.add('hit');
+                    cell.textContent = '💥';
+                } else if (isMiss) {
+                    cell.classList.add('miss');
+                    cell.textContent = '•';
+                } else if (unitCellIcon[i]) {
+                    cell.classList.add('my-unit');
+                    cell.textContent = unitCellIcon[i];
                 }
-            } else {
-                for (let i = 0; i < size * size; i++) {
-                    const cell = document.createElement('div');
-                    const wasShot = activeMatch.myShots.includes(i);
-                    const hitUnit = activeMatch.botUnits.find(u => u.cells.includes(i));
-                    const isHit = wasShot && Boolean(hitUnit);
-                    const isMiss = wasShot && !hitUnit;
 
-                    cell.className = `cell t-${activeMatch.terrain}`;
-                    if (isHit) {
-                        cell.classList.add('hit');
-                        cell.textContent = '💥';
-                    } else if (isMiss) {
-                        cell.classList.add('miss');
-                        cell.textContent = '•';
-                    }
-
-                    if (isBattleStarted && !isGameOver && !wasShot) {
-                        cell.addEventListener('click', () => {
-                            if (!moved) fireAtBot(i);
-                        });
-                    }
-                    frag.appendChild(cell);
+                if (!isBattleStarted && !isGameOver) {
+                    cell.addEventListener('click', () => {
+                        if (!moved) placePlayerUnitAt(i);
+                    });
                 }
+                frag.appendChild(cell);
             }
 
-            boardGrid.appendChild(frag);
+            leftBoardGrid.appendChild(frag);
+        }
+
+        function renderRightBoard() {
+            const size = activeMatch.size;
+            const cellPx = 34;
+            rightBoardGrid.style.gridTemplateColumns = `repeat(${size}, ${cellPx}px)`;
+            rightBoardGrid.innerHTML = '';
+
+            const frag = document.createDocumentFragment();
+
+            for (let i = 0; i < size * size; i++) {
+                const cell = document.createElement('div');
+                const wasShot = activeMatch.myShots.includes(i);
+                const hitUnit = activeMatch.botUnits.find(u => u.cells.includes(i));
+                const isHit = wasShot && Boolean(hitUnit);
+                const isMiss = wasShot && !hitUnit;
+
+                cell.className = `cell t-${activeMatch.terrain}`;
+                if (isHit) {
+                    cell.classList.add('hit');
+                    cell.textContent = '💥';
+                } else if (isMiss) {
+                    cell.classList.add('miss');
+                    cell.textContent = '•';
+                }
+
+                if (isBattleStarted && !isGameOver && !wasShot) {
+                    cell.addEventListener('click', () => {
+                        if (!moved) fireAtBot(i);
+                    });
+                }
+                frag.appendChild(cell);
+            }
+
+            rightBoardGrid.appendChild(frag);
         }
 
         function placePlayerUnitAt(startCell) {
@@ -1036,8 +1085,7 @@
                 return;
             }
 
-            // Turno del Bot
-            botTakeTurn();
+            botSearchAndAttack();
 
             const myAllDown = activeMatch.myUnits.every(u => u.hits.length >= u.cells.length);
             if (myAllDown) {
@@ -1053,36 +1101,66 @@
             refreshGameUI();
         }
 
-        function botTakeTurn() {
-            const total = activeMatch.size * activeMatch.size;
-            const available = [];
-            for (let i = 0; i < total; i++) {
-                if (!activeMatch.botShots.includes(i)) available.push(i);
-            }
-            if (!available.length) return;
-
-            const pick = available[Math.floor(Math.random() * available.length)];
-            activeMatch.botShots.push(pick);
-            const myHitU = activeMatch.myUnits.find(u => u.cells.includes(pick));
-            if (myHitU) myHitU.hits.push(pick);
+        function enqueueNeighbors(cellIdx) {
+            const size = activeMatch.size;
+            const x = cellIdx % size;
+            const y = Math.floor(cellIdx / size);
+            const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+            dirs.forEach(([dx, dy]) => {
+                const nx = x + dx;
+                const ny = y + dy;
+                if (nx >= 0 && nx < size && ny >= 0 && ny < size) {
+                    const nIdx = ny * size + nx;
+                    if (!activeMatch.botShots.includes(nIdx) && !activeMatch.botHuntQueue.includes(nIdx)) {
+                        activeMatch.botHuntQueue.push(nIdx);
+                    }
+                }
+            });
         }
 
-        // Trascinamento guidato (impedisce di perdere la griglia fuori schermo)
+        function botSearchAndAttack() {
+            const total = activeMatch.size * activeMatch.size;
+            let pick = null;
+
+            while (activeMatch.botHuntQueue.length > 0 && pick === null) {
+                const candidate = activeMatch.botHuntQueue.shift();
+                if (!activeMatch.botShots.includes(candidate)) {
+                    pick = candidate;
+                }
+            }
+
+            if (pick === null) {
+                const available = [];
+                for (let i = 0; i < total; i++) {
+                    if (!activeMatch.botShots.includes(i)) available.push(i);
+                }
+                if (!available.length) return;
+                pick = available[Math.floor(Math.random() * available.length)];
+            }
+
+            activeMatch.botShots.push(pick);
+            const myHitU = activeMatch.myUnits.find(u => u.cells.includes(pick));
+            if (myHitU) {
+                myHitU.hits.push(pick);
+                enqueueNeighbors(pick);
+            }
+        }
+
         function clampAndApplyPan() {
-            const boardW = activeMatch.size * 38 + 4;
-            const boardH = activeMatch.size * 38 + 4;
+            const stageW = dualStage.offsetWidth || 600;
+            const stageH = dualStage.offsetHeight || 400;
             const vw = viewport.clientWidth;
             const vh = viewport.clientHeight;
-            const margin = 70;
+            const margin = 80;
 
-            const minX = Math.min(margin, vw - boardW - margin);
+            const minX = Math.min(margin, vw - stageW - margin);
             const maxX = Math.max(vw - margin, margin);
-            const minY = Math.min(margin, vh - boardH - margin);
+            const minY = Math.min(margin, vh - stageH - margin);
             const maxY = Math.max(vh - margin, margin);
 
             panX = Math.max(minX, Math.min(maxX, panX));
             panY = Math.max(minY, Math.min(maxY, panY));
-            boardGrid.style.transform = `translate3d(${panX}px, ${panY}px, 0)`;
+            dualStage.style.transform = `translate3d(${panX}px, ${panY}px, 0)`;
         }
 
         viewport.addEventListener('pointerdown', (e) => {
@@ -1104,14 +1182,10 @@
 
         window.addEventListener('pointerup', () => { dragging = false; });
 
-        viewMineBtn.addEventListener('click', () => {
-            activeBoard = 'mine';
-            refreshGameUI();
-        });
-
-        viewEnemyBtn.addEventListener('click', () => {
-            activeBoard = 'enemy';
-            refreshGameUI();
+        document.getElementById('btn-center-view').addEventListener('click', () => {
+            panX = 16;
+            panY = 16;
+            clampAndApplyPan();
         });
 
         document.getElementById('btn-rot').addEventListener('click', (e) => {
@@ -1127,7 +1201,6 @@
         startFireBtn.addEventListener('click', async () => {
             isBattleStarted = true;
             activeMatch.battleStarted = true;
-            activeBoard = 'enemy';
             await saveMatches();
             refreshGameUI();
         });
